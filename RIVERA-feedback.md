@@ -16,19 +16,23 @@ This is using the ezfinance manager sample business.
   journal entry tab, once you add a new line, you cannot undo it, so you have
   to scratch the entry and start again to redo it if you made an error.
 
-- () Medium Priority: I think it's better in the add entry function, in the add
+- (done) Medium Priority: I think it's better in the add entry function, in the add
   journal entries tab, to rename "reference no" to "journal entry number" so
   you will not be confused with the ref no in the charts of accounts.
 
-- Medium Priority: When you made an added entry using add entry in the journal
+- (intentional) Medium Priority: When you made an added entry using add entry in the journal
   tab, then void the entry, you enter a new entry, the previous voided entry
   still takes the ref number. Essentially, if you made an entry using ref no 2.
   then you voided that entry, you can no longer use ref no 2 and you will skip
-  to ref no. 3 in add entry. -Low priority: In add journal entry, what does
-  "created by" in the app? Kindly add a small tiny text on what it does. -High
-  Priority: Voided accounts stay in the journal entries with no way to hide it.
+  to ref no. 3 in add entry. 
+
+- (done) Low priority: In add journal entry, what does
+  "created by" in the app? Kindly add a small tiny text on what it does. 
+
+- High Priority: Voided accounts stay in the journal entries with no way to hide it.
   There's also no option to just remove or edit the entry when you made an
   accounting error. This app is no dark souls difficulty fam. 😭✌
+
 - Medium Priority: Entering a negative number in the journal entry shows an
   entry map error, perhaps you mean to give a warning that negative numbers are
   not accepted?

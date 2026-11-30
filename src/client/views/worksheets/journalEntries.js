@@ -9,6 +9,7 @@ control.name = 'journal-entries';
 control.entries = null;
 control.activeFilter = '';
 control.activeSearch = '';
+control.hideVoided = true;
 control.modalAccounts = [];
 control.lineUndoStack = [];
 control.lineRedoStack = [];
@@ -41,6 +42,8 @@ const entryMatchesSearch = (entry) => {
 		entry.Description.toLowerCase().includes(control.activeSearch);
 };
 
+const entryMatchesVisibility = (entry) => !control.hideVoided || entry.Status !== 'VOIDED';
+
 control.render = () => {
 	return renderWorkspaceLayout(
 		control.name,
@@ -61,6 +64,10 @@ control.render = () => {
 				<button type="button" data-filter="cash">Cash</button>
 				<button type="button" data-filter="on-account">On Account</button>
 				<button type="button" data-filter="expenses">Expenses</button>
+				<label class="je-hide-voided-toggle">
+					<input type="checkbox" id="hideVoidedEntriesInput" checked>
+					Hide voided entries
+				</label>
 			</div>
 
 			<div class="coa-table-wrap">
@@ -114,7 +121,7 @@ control.render = () => {
 							<input type="date" id="entryDateInput">
 						</div>
 						<div class="coa-edit-modal-field">
-							<label for="entryReferenceInput">Reference no.</label>
+							<label for="entryReferenceInput">Journal Entry Number</label>
 							<input type="text" id="entryReferenceInput">
 						</div>
 						<div class="coa-edit-modal-field">
@@ -122,7 +129,7 @@ control.render = () => {
 							<input type="text" id="entryDescriptionInput">
 						</div>
 						<div class="coa-edit-modal-field">
-							<label for="entryCreatedByInput">Created by</label>
+							<label for="entryCreatedByInput">Created by (for logging purposes)</label>
 							<input type="text" id="entryCreatedByInput">
 						</div>
 
@@ -282,6 +289,11 @@ control.init = () => {
 		control.activeSearch = e.target.value.trim().toLowerCase();
 		control.renderEntryRows(control.entries);
 	});
+
+	document.getElementById("hideVoidedEntriesInput").addEventListener("change", (e) => {
+		control.hideVoided = e.target.checked;
+		control.renderEntryRows(control.entries);
+	});
 };
 
 control.openJournalEntryModal = async () => {
@@ -393,7 +405,8 @@ control.renderEntryRows = (entries) => {
 	journalEntriesTable.innerHTML = "";
 	if (!entries) return;
 
-	const displayedEntries = entries.filter(entry => entryMatchesFilter(entry) && entryMatchesSearch(entry));
+	const displayedEntries = entries.filter(entry =>
+		entryMatchesVisibility(entry) && entryMatchesFilter(entry) && entryMatchesSearch(entry));
 
 	if (displayedEntries.length === 0) {
 		const tr = document.createElement('tr');
