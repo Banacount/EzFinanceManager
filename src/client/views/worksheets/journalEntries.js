@@ -10,6 +10,8 @@ control.entries = null;
 control.activeFilter = '';
 control.activeSearch = '';
 control.modalAccounts = [];
+control.lineUndoStack = [];
+control.lineRedoStack = [];
 control.voidingEntryID = null;
 
 const formatAmount = (amount) => (amount / 100).toLocaleString('en-US', {
@@ -130,7 +132,11 @@ control.render = () => {
 							<span>Credit</span>
 						</div>
 						<div id="journalEntryLines"></div>
-						<button type="button" class="je-add-line-btn" id="addJournalLineBtn">Add line +</button>
+						<div class="je-line-actions">
+							<button type="button" class="je-add-line-btn" id="addJournalLineBtn">Add line +</button>
+							<button type="button" class="je-history-btn" id="undoJournalLineBtn" disabled>Undo</button>
+							<button type="button" class="je-history-btn" id="redoJournalLineBtn" disabled>Redo</button>
+						</div>
 					</div>
 
 					<div class="coa-edit-modal-footer">
@@ -181,7 +187,24 @@ control.init = () => {
 	document.getElementById("journalEntryCloseBtn").addEventListener("click", closeEntryModal);
 	document.getElementById("journalEntryCancelBtn").addEventListener("click", closeEntryModal);
 	document.getElementById("journalEntryBackdrop").addEventListener("click", closeEntryModal);
-	document.getElementById("addJournalLineBtn").addEventListener("click", (e) => control.addJournalLine(control.modalAccounts));
+	document.getElementById("addJournalLineBtn").addEventListener("click", (e) => {
+		control.lineUndoStack.push(control.captureJournalLines());
+		control.lineRedoStack = [];
+		control.addJournalLine(control.modalAccounts);
+		control.updateLineHistoryButtons();
+	});
+	document.getElementById("undoJournalLineBtn").addEventListener("click", (e) => control.undoJournalLine());
+	document.getElementById("redoJournalLineBtn").addEventListener("click", (e) => control.redoJournalLine());
+
+	document.addEventListener("keydown", (e) => {
+		if (!entryModal.classList.contains("is-active")) return;
+		if (!e.ctrlKey || e.key.toLowerCase() !== 'z') return;
+		if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+
+		e.preventDefault();
+		if (e.shiftKey) control.redoJournalLine();
+		else control.undoJournalLine();
+	});
 
 	document.getElementById("journalVoidCloseBtn").addEventListener("click", closeVoidModal);
 	document.getElementById("journalVoidCancelBtn").addEventListener("click", closeVoidModal);
@@ -276,9 +299,12 @@ control.openJournalEntryModal = async () => {
 	document.getElementById("entryDescriptionInput").value = "";
 	document.getElementById("entryCreatedByInput").value = getSetting('creatorName');
 	document.getElementById("journalEntryLines").innerHTML = "";
+	control.lineUndoStack = [];
+	control.lineRedoStack = [];
 
 	control.addJournalLine(control.modalAccounts);
 	control.addJournalLine(control.modalAccounts);
+	control.updateLineHistoryButtons();
 	document.getElementById("journalEntryModal").classList.add("is-active");
 };
 
@@ -289,7 +315,7 @@ control.openVoidModal = (entry) => {
 	document.getElementById("journalVoidModal").classList.add("is-active");
 };
 
-control.addJournalLine = (accounts) => {
+control.addJournalLine = (accounts, lineValues) => {
 	const lineContainer = document.getElementById("journalEntryLines");
 	if (!accounts) return;
 
@@ -319,8 +345,47 @@ control.addJournalLine = (accounts) => {
 		accountSelect.appendChild(option);
 	}
 
+	if (lineValues) {
+		accountSelect.value = lineValues.accountID;
+		debitInput.value = lineValues.debit;
+		creditInput.value = lineValues.credit;
+	}
+
 	lineRow.append(accountSelect, debitInput, creditInput);
 	lineContainer.appendChild(lineRow);
+};
+
+control.captureJournalLines = () => Array.from(document.querySelectorAll("#journalEntryLines .je-line")).map((row) => ({
+	accountID: row.querySelector('.je-account-select').value,
+	debit: row.querySelector('.je-debit-input').value,
+	credit: row.querySelector('.je-credit-input').value
+}));
+
+control.restoreJournalLines = (lines) => {
+	document.getElementById("journalEntryLines").innerHTML = "";
+	for (const line of lines) {
+		control.addJournalLine(control.modalAccounts, line);
+	}
+	control.updateLineHistoryButtons();
+};
+
+control.undoJournalLine = () => {
+	if (control.lineUndoStack.length === 0) return;
+
+	control.lineRedoStack.push(control.captureJournalLines());
+	control.restoreJournalLines(control.lineUndoStack.pop());
+};
+
+control.redoJournalLine = () => {
+	if (control.lineRedoStack.length === 0) return;
+
+	control.lineUndoStack.push(control.captureJournalLines());
+	control.restoreJournalLines(control.lineRedoStack.pop());
+};
+
+control.updateLineHistoryButtons = () => {
+	document.getElementById("undoJournalLineBtn").disabled = control.lineUndoStack.length === 0;
+	document.getElementById("redoJournalLineBtn").disabled = control.lineRedoStack.length === 0;
 };
 
 control.renderEntryRows = (entries) => {

@@ -13,6 +13,20 @@ import { default as worksheet } from "./worksheet.js";
 import { updateWorkspaceTitle } from "./workspaceHeader.js";
 const { ipcRenderer } = require('electron');
 
+export function loadWorkspaceData () {
+	chartOfAccounts.fetchAccounts();
+	journalEntries.fetchJournalEntries();
+	ledger.fetchLedgerLines();
+	ujbt.fetchTrialBalanceLines();
+	aje.fetchAdjustments();
+	ajtb.fetchAdjustedTrialBalanceLines();
+	incomeStatement.fetchIncomeStatementLines();
+	balanceSheet.fetchBalanceSheetLines();
+	closingEntries.fetchClosingEntries();
+	pcbt.fetchPostClosingLines();
+	worksheet.fetchWorksheetLines();
+}
+
 const control = {};
 
 // page name
@@ -170,17 +184,7 @@ control.init = () => {
 					updateWorkspaceTitle();
 					ipcRenderer.invoke('set-window-title', business.BusinessName);
 					loadPage('chart-of-accounts');
-					chartOfAccounts.fetchAccounts();
-					journalEntries.fetchJournalEntries();
-					ledger.fetchLedgerLines();
-					ujbt.fetchTrialBalanceLines();
-					aje.fetchAdjustments();
-					ajtb.fetchAdjustedTrialBalanceLines();
-					incomeStatement.fetchIncomeStatementLines();
-					balanceSheet.fetchBalanceSheetLines();
-					closingEntries.fetchClosingEntries();
-					pcbt.fetchPostClosingLines();
-					worksheet.fetchWorksheetLines();
+					loadWorkspaceData();
 				});
 
 				deleteButton.addEventListener('click', (e) => openDeleteModal(business));

@@ -1,6 +1,6 @@
 import { default as mainMenu } from './views/mainMenu.js'
 import { default as notFound } from './views/notFound.js'
-import { default as businessMenu } from './views/businessMenu.js'
+import { default as businessMenu, loadWorkspaceData } from './views/businessMenu.js'
 import { default as settings } from './views/settings.js'
 import { default as worksheet } from './views/worksheet.js';
 import { applySettings } from './settings.js';
@@ -17,8 +17,11 @@ import { default as balanceSheet } from './views/worksheets/balanceSheet.js';
 import { default as closingEntries } from './views/worksheets/closingEntries.js';
 import { default as pcbt } from './views/worksheets/pcbt.js';
 
+const { ipcRenderer } = require('electron');
+
 const CURRENT_BUSINESS_ID = "current_business_id";
 const CURRENT_BUSINESS_NAME = "current_business_name";
+const CURRENT_PAGE = "current_page";
 
 applySettings();
 
@@ -45,6 +48,7 @@ let sumAllDom = '';
 
 export function loadPage (name) {
 	let pageExists = false;
+	let displayedPage = name;
 
 	for (const page of pages) {
 		if (page.name == name) {
@@ -61,7 +65,10 @@ export function loadPage (name) {
 	if (!pageExists) {
 		const pageElement = document.getElementById('not-found');
 		pageElement.style.display = 'block';
+		displayedPage = 'not-found';
 	}
+
+	setCurrentPage(displayedPage);
 }
 
 export function setBusinessId (number, businessName) {
@@ -76,10 +83,20 @@ export function getBusinessId () {
 export function getBusinessName () {
 	return localStorage.getItem(CURRENT_BUSINESS_NAME) || '';
 }
+export function getCurrentPage () {
+	return localStorage.getItem(CURRENT_PAGE) || 'main-menu';
+}
+export function setCurrentPage (name) {
+	localStorage.setItem(CURRENT_PAGE, name);
+}
 
 // Global variables
-localStorage.setItem(CURRENT_BUSINESS_ID, -1);
-localStorage.setItem(CURRENT_BUSINESS_NAME, '');
+if (localStorage.getItem(CURRENT_BUSINESS_ID) === null) {
+	localStorage.setItem(CURRENT_BUSINESS_ID, -1);
+}
+if (localStorage.getItem(CURRENT_BUSINESS_NAME) === null) {
+	localStorage.setItem(CURRENT_BUSINESS_NAME, '');
+}
 
 // sum app all dom elements
 for (const page of pages) {
@@ -94,4 +111,24 @@ for (const page of pages) {
 	page.init();
 }
 
-loadPage("main-menu");
+const isWorkspacePage = (pageName) => {
+	const pageElement = document.getElementById(pageName);
+	return Boolean(pageElement && pageElement.querySelector('.workspace-container'));
+};
+
+const businessId = getBusinessId();
+const hasBusiness = businessId !== '' && Number(businessId) >= 0;
+
+let restoredPage = getCurrentPage();
+if (!hasBusiness && isWorkspacePage(restoredPage)) {
+	restoredPage = 'business-menu';
+}
+
+loadPage(restoredPage);
+
+if (hasBusiness && getBusinessName()) {
+	ipcRenderer.invoke('set-window-title', getBusinessName());
+}
+if (hasBusiness && isWorkspacePage(restoredPage)) {
+	loadWorkspaceData();
+}
