@@ -1,6 +1,7 @@
 import { getBusinessName } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
 import { displayBalance, fetchPostedJournalLines, formatAmount, groupAccountLines, signedBalance } from './reportData.js';
+const { ipcRenderer } = require('electron');
 
 const control = {};
 
@@ -21,6 +22,7 @@ control.render = () => {
 				</div>
 				<div class="coa-actions">
 					<input type="search" id="searchLedgerInput" placeholder="Search account title">
+					<button type="button" class="coa-secondary-btn" id="exportLedgerPdfBtn">Export PDF</button>
 					<button type="button" class="coa-secondary-btn" id="exportLedgerBtn">Export ledger</button>
 				</div>
 			</div>
@@ -66,6 +68,7 @@ control.init = () => {
 		control.renderLedger();
 	});
 
+	document.getElementById("exportLedgerPdfBtn").addEventListener("click", (e) => control.exportLedgerPdf());
 	document.getElementById("exportLedgerBtn").addEventListener("click", (e) => control.exportLedger());
 };
 
@@ -92,6 +95,27 @@ control.visibleAccounts = () => {
 	}
 
 	return accounts;
+};
+
+control.exportLedgerPdf = async () => {
+	const exportBtn = document.getElementById("exportLedgerPdfBtn");
+
+	document.body.classList.add("printing-ledger");
+	exportBtn.disabled = true;
+
+	try {
+		const result = await ipcRenderer.invoke('print-ledger-to-pdf');
+		if (!result.didFail && result.message) {
+			alert("Ledger PDF saved successfully!");
+		} else if (result.didFail) {
+			alert(result.message);
+		}
+	} catch (err) {
+		console.log("Client error: ", err);
+	} finally {
+		document.body.classList.remove("printing-ledger");
+		exportBtn.disabled = false;
+	}
 };
 
 control.exportLedger = () => {

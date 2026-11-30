@@ -3,23 +3,23 @@
 }
 
 @media print {
-	body.printing-report {
+	body:is(.printing-report, .printing-ledger) {
 		background-color: #FFFFFF !important;
 	}
 
-	body.printing-report #appContainer > div {
+	body:is(.printing-report, .printing-ledger) #appContainer > div {
 		display: none !important;
 	}
 
-	body.printing-report #appContainer > :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) {
+	body:is(.printing-report, .printing-ledger) #appContainer > :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) {
 		display: block !important;
 	}
 
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) :is(.workspace-container > header, .coa-header .coa-actions, .coa-edit-modal) {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) :is(.workspace-container > header, .coa-header .coa-actions, .coa-filters, .coa-edit-modal) {
 		display: none !important;
 	}
 
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) :is(.workspace-container, .workspace-container .content) {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) :is(.workspace-container, .workspace-container .content) {
 		width: 100%;
 		max-width: none;
 		margin: 0;
@@ -27,24 +27,24 @@
 		background-color: #FFFFFF;
 	}
 
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) .coa-header {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-header {
 		display: block;
 		margin: 0 0 6mm;
 		padding: 0;
 	}
 
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) .coa-header h2 {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-header h2 {
 		font-size: 18pt;
 		color: #000000;
 	}
 
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) .coa-header .coa-subtitle {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-header .coa-subtitle {
 		margin-top: 2mm;
 		font-size: 10pt;
 		color: #000000;
 	}
 
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) .coa-table-wrap {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table-wrap {
 		width: 100%;
 		max-width: none;
 		margin: 0;
@@ -55,7 +55,7 @@
 		overflow: visible;
 	}
 
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) .coa-table {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table {
 		width: 100%;
 		min-width: 0 !important;
 		border-collapse: collapse;
@@ -63,17 +63,17 @@
 		font-size: 10pt;
 	}
 
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) .coa-table thead {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table thead {
 		display: table-header-group;
 	}
 
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) .coa-table tr {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table tr {
 		break-inside: avoid;
 		page-break-inside: avoid;
 	}
 
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) .coa-table th,
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) .coa-table td {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table th,
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table td {
 		border: 1px solid #000000;
 		background-color: #FFFFFF !important;
 		color: #000000 !important;
@@ -81,19 +81,55 @@
 		padding: 2mm;
 	}
 
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) .coa-table th {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table th {
 		border-bottom: 1px solid #000000;
 		color: #000000 !important;
 	}
 
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) .coa-table tr.total-row td {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table tr.total-row td {
 		border-top: 1px solid #000000;
 		border-bottom: 2px double #000000;
 	}
 
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) *,
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) *::before,
-	body.printing-report :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet) *::after {
+	body:is(.printing-report, .printing-ledger) #ledger :is(.ledger-block, .t-account-block) {
+		margin: 0 0 6mm;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background-color: #FFFFFF;
+		break-inside: avoid;
+		page-break-inside: avoid;
+	}
+
+	body:is(.printing-report, .printing-ledger) #ledger :is(.ledger-block, .t-account-block) h3 {
+		margin: 0 0 3mm;
+		font-size: 12pt;
+		color: #000000;
+	}
+
+	body:is(.printing-report, .printing-ledger) #ledger .t-account-body {
+		border-top: 1px solid #000000;
+	}
+
+	body:is(.printing-report, .printing-ledger) #ledger .t-account-column.debit {
+		border-right: 1px solid #000000;
+	}
+
+	body:is(.printing-report, .printing-ledger) #ledger :is(.t-account-heading, .t-account-date, .t-account-ending-label) {
+		color: #000000;
+	}
+
+	body:is(.printing-report, .printing-ledger) #ledger .t-account-entry {
+		font-size: 9pt;
+	}
+
+	body:is(.printing-report, .printing-ledger) #ledger .t-account-ending {
+		border-top: 1px solid #000000;
+	}
+
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) *,
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) *::before,
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) *::after {
 		box-shadow: none !important;
 		text-shadow: none !important;
 		animation: none !important;

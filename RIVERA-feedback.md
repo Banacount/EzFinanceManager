@@ -37,14 +37,16 @@ This is using the ezfinance manager sample business.
   entry map error, perhaps you mean to give a warning that negative numbers are
   not accepted?
 
-- High Priority: Really need that t account view option for easy reading in the
+- (done) High Priority: Really need that t account view option for easy reading in the
   ledger tab. It's ok in the excel, but The description format is really bad to
   read, especially the debit credit balance.
 
 - Low priority: When you do a print UJBT and choose print out pdf file, the
   text cannot be selected as it's like baked into an image itself rather than a
   standard text print. Perhaps an option to print it in csv form like the one
-  in ledger tab is a good point of innovation as well. -Low priority: exporting
+  in ledger tab is a good point of innovation as well. 
+
+- Low priority: exporting
   the ledger tab and openning the csv file in ms excel, the owner's capital
   account title has corrupted text. -AJE to Worksheet tabs are still WIP, no
   probs about that.

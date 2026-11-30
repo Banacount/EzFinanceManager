@@ -1,6 +1,7 @@
 import db_pkg from './src/data/database.cjs';
-import { app, BrowserWindow, ipcMain } from 'electron/main';
+import { app, BrowserWindow, dialog, ipcMain } from 'electron/main';
 import path from 'path';
+import fs from 'fs/promises';
 import { createJournalEntry, createAdjustment, voidJournalEntry, createBusiness, editAccount, deleteBusiness, createAccount, deleteAccounts } from './src/logic/writesToDb.js';
 import { getAllBusiness, getAccounts, getJournalEntries, getPostedJournalLines, getAdjustments, getPostedAdjustmentLines } from './src/logic/readsFromDb.js';
 import { isNumericString } from './src/logic/utilities.js';
@@ -115,6 +116,33 @@ ipcMain.handle('set-window-title', (event, businessName) => {
       mainWindow.setTitle(`EzFinanceManager - ${businessName}`);
     }
     return { didFail: false, message: businessName };
+  } catch (error) {
+    return { didFail: true, message: error.message };
+  }
+});
+
+ipcMain.handle('print-ledger-to-pdf', async (event) => {
+  try {
+    const mainWindow = BrowserWindow.getAllWindows()[0];
+    const saveDialog = await dialog.showSaveDialog(mainWindow, {
+      title: 'Save ledger PDF',
+      defaultPath: 'ledger.pdf',
+      filters: [{ name: 'PDF Files', extensions: ['pdf'] }]
+    });
+
+    if (saveDialog.canceled || !saveDialog.filePath) {
+      return { didFail: false, message: null };
+    }
+
+    const pdfBuffer = await event.sender.printToPDF({
+      printBackground: true,
+      marginsType: 0,
+      pageSize: 'A4',
+      landscape: false
+    });
+
+    await fs.writeFile(saveDialog.filePath, pdfBuffer);
+    return { didFail: false, message: saveDialog.filePath };
   } catch (error) {
     return { didFail: true, message: error.message };
   }
