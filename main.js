@@ -3,6 +3,7 @@ import { app, BrowserWindow, ipcMain } from 'electron/main';
 import path from 'path';
 import { createJournalEntry, createAdjustment, voidJournalEntry, createBusiness, editAccount, deleteBusiness, createAccount, deleteAccounts } from './src/logic/writesToDb.js';
 import { getAllBusiness, getAccounts, getJournalEntries, getPostedJournalLines, getAdjustments, getPostedAdjustmentLines } from './src/logic/readsFromDb.js';
+import { isNumericString } from './src/logic/utilities.js';
 
 const { initializeDatabase, db } = db_pkg;
 initializeDatabase();
@@ -202,6 +203,11 @@ ipcMain.handle('add-journal-entry', (event, entry) => {
     if (!entry.ReferenceNo) throw new Error("No reference number.");
     if (!entry.Description) throw new Error("No description.");
 
+    entry.Lines.map((line) => {
+        if (line.Debit < 0 || line.Credit < 0) 
+          throw new Error("Negative number for journal lines is not allowed");
+    });
+
     const entryPayload = {
       businessID: Number(entry.BusinessID),
       entryDate: entry.EntryDate,
@@ -209,6 +215,7 @@ ipcMain.handle('add-journal-entry', (event, entry) => {
       description: entry.Description,
       createdBy: entry.CreatedBy,
       lines: entry.Lines.map((line) => ({
+
         journalNote: line.JournalNote,
         accountID: Number(line.AccountID),
         debit: Number(line.Debit),

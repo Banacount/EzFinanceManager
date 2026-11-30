@@ -29,16 +29,18 @@ This is using the ezfinance manager sample business.
 - (done) Low priority: In add journal entry, what does
   "created by" in the app? Kindly add a small tiny text on what it does. 
 
-- High Priority: Voided accounts stay in the journal entries with no way to hide it.
+- (done) High Priority: Voided accounts stay in the journal entries with no way to hide it.
   There's also no option to just remove or edit the entry when you made an
   accounting error. This app is no dark souls difficulty fam. 😭✌
 
-- Medium Priority: Entering a negative number in the journal entry shows an
+- (done) Medium Priority: Entering a negative number in the journal entry shows an
   entry map error, perhaps you mean to give a warning that negative numbers are
   not accepted?
+
 - High Priority: Really need that t account view option for easy reading in the
   ledger tab. It's ok in the excel, but The description format is really bad to
   read, especially the debit credit balance.
+
 - Low priority: When you do a print UJBT and choose print out pdf file, the
   text cannot be selected as it's like baked into an image itself rather than a
   standard text print. Perhaps an option to print it in csv form like the one
