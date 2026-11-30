@@ -221,7 +221,7 @@
 	color: var(--text-dark);
 }
 
-.workspace-container .content .coa-filters .je-hide-voided-toggle {
+.workspace-container .content .coa-filters :is(.je-hide-voided-toggle, .ledger-view-toggle) {
 	margin-left: auto;
 	display: flex;
 	align-items: center;
@@ -232,7 +232,7 @@
 	cursor: pointer;
 }
 
-.workspace-container .content .coa-filters .je-hide-voided-toggle input {
+.workspace-container .content .coa-filters :is(.je-hide-voided-toggle, .ledger-view-toggle) input {
 	margin: 0;
 	accent-color: var(--fg-color-2);
 	cursor: pointer;
@@ -379,6 +379,88 @@
 
 .workspace-container .content .ledger-block .coa-table-wrap {
 	margin-top: 0;
+}
+
+.workspace-container .content #ledgerReport .t-account-block {
+	margin-top: 1.5rem;
+	background-color: var(--white);
+	border: 1px solid var(--border-color-2);
+	border-radius: 0.8rem;
+	padding: 1.25rem;
+	box-sizing: border-box;
+}
+
+.workspace-container .content #ledgerReport .t-account-block h3 {
+	font-size: 1rem;
+	font-weight: bold;
+	color: var(--fg-color-1);
+	margin-bottom: 0.75rem;
+}
+
+.workspace-container .content #ledgerReport .t-account-body {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	border-top: 2px solid var(--table-rule);
+}
+
+.workspace-container .content #ledgerReport .t-account-column {
+	min-height: 5rem;
+	padding: 0.75rem;
+	box-sizing: border-box;
+}
+
+.workspace-container .content #ledgerReport .t-account-column.debit {
+	border-right: 1px solid var(--border-color-2);
+}
+
+.workspace-container .content #ledgerReport .t-account-heading {
+	margin-bottom: 0.5rem;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--fg-color-2);
+	text-align: right;
+}
+
+.workspace-container .content #ledgerReport .t-account-entry {
+	display: grid;
+	grid-template-columns: 5.5rem 1fr auto;
+	gap: 0.5rem;
+	align-items: baseline;
+	padding: 0.25rem 0;
+	font-size: 0.85rem;
+}
+
+.workspace-container .content #ledgerReport .t-account-date {
+	font-size: 0.75rem;
+	color: var(--fg-color-3);
+}
+
+.workspace-container .content #ledgerReport .t-account-description {
+	color: var(--text-dark);
+	overflow-wrap: anywhere;
+}
+
+.workspace-container .content #ledgerReport .t-account-amount {
+	font-weight: 600;
+}
+
+.workspace-container .content #ledgerReport .t-account-ending {
+	display: flex;
+	justify-content: flex-end;
+	align-items: baseline;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+	padding-top: 0.5rem;
+	border-top: 1px solid var(--border-color-2);
+}
+
+.workspace-container .content #ledgerReport .t-account-ending-label {
+	font-size: 0.75rem;
+	color: var(--fg-color-3);
+}
+
+.workspace-container .content #ledgerReport .t-account-ending-amount {
+	font-weight: 700;
 }
 
 .workspace-container .content .coa-table-wrap .coa-table tbody tr.is-clickable {

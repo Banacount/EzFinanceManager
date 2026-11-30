@@ -8,6 +8,7 @@ control.name = 'ledger';
 control.lines = [];
 control.activeClassification = '';
 control.activeSearch = '';
+control.useTAccountView = false;
 
 control.render = () => {
 	return renderWorkspaceLayout(
@@ -31,6 +32,10 @@ control.render = () => {
 				<button type="button" data-classification="Equity">Equity</button>
 				<button type="button" data-classification="Income">Income</button>
 				<button type="button" data-classification="Expenses">Expenses</button>
+				<label class="ledger-view-toggle">
+					<input type="checkbox" id="tAccountViewInput">
+					T-account view
+				</label>
 			</div>
 
 			<div id="ledgerReport"></div>
@@ -53,6 +58,11 @@ control.init = () => {
 
 	document.getElementById("searchLedgerInput").addEventListener("input", (e) => {
 		control.activeSearch = e.target.value.trim().toLowerCase();
+		control.renderLedger();
+	});
+
+	document.getElementById("tAccountViewInput").addEventListener("change", (e) => {
+		control.useTAccountView = e.target.checked;
 		control.renderLedger();
 	});
 
@@ -145,6 +155,11 @@ control.renderLedger = () => {
 		return;
 	}
 
+	if (control.useTAccountView) {
+		control.renderTAccounts(accounts, report);
+		return;
+	}
+
 	for (const account of accounts) {
 		const block = document.createElement('div');
 		const title = document.createElement('h3');
@@ -212,6 +227,73 @@ control.renderLedger = () => {
 		table.append(thead, tbody);
 		tableWrap.appendChild(table);
 		block.append(title, tableWrap);
+		report.appendChild(block);
+	}
+};
+
+control.renderTAccounts = (accounts, report) => {
+	for (const account of accounts) {
+		const block = document.createElement('div');
+		const title = document.createElement('h3');
+		const body = document.createElement('div');
+		const debitColumn = document.createElement('div');
+		const creditColumn = document.createElement('div');
+		const debitHeading = document.createElement('div');
+		const creditHeading = document.createElement('div');
+
+		block.className = 't-account-block';
+		body.className = 't-account-body';
+		debitColumn.className = 't-account-column debit';
+		creditColumn.className = 't-account-column credit';
+		debitHeading.className = 't-account-heading';
+		creditHeading.className = 't-account-heading';
+
+		title.textContent = `${account.accountCode} — ${account.accountName} (${account.accountType})`;
+		debitHeading.textContent = 'Debit';
+		creditHeading.textContent = 'Credit';
+		debitColumn.appendChild(debitHeading);
+		creditColumn.appendChild(creditHeading);
+
+		const addEntry = (column, line, amount) => {
+			const entry = document.createElement('div');
+			const date_ = document.createElement('span');
+			const description_ = document.createElement('span');
+			const amount_ = document.createElement('span');
+
+			entry.className = 't-account-entry';
+			date_.className = 't-account-date mono-nums';
+			description_.className = 't-account-description';
+			amount_.className = 't-account-amount mono-nums';
+
+			date_.textContent = line.EntryDate;
+			description_.textContent = line.Description;
+			amount_.textContent = formatAmount(amount);
+
+			entry.append(date_, description_, amount_);
+			column.appendChild(entry);
+		};
+
+		for (const line of account.lines) {
+			if (line.Debit > 0) addEntry(debitColumn, line, line.Debit);
+			if (line.Credit > 0) addEntry(creditColumn, line, line.Credit);
+		}
+
+		const ending = document.createElement('div');
+		const endingLabel = document.createElement('span');
+		const endingAmount = document.createElement('span');
+
+		ending.className = 't-account-ending';
+		endingLabel.className = 't-account-ending-label';
+		endingAmount.className = 't-account-ending-amount mono-nums';
+		endingLabel.textContent = 'Ending balance';
+		endingAmount.textContent = formatAmount(Math.abs(signedBalance(account)));
+		ending.append(endingLabel, endingAmount);
+
+		if (account.normalBalance === 'Debit') debitColumn.appendChild(ending);
+		else creditColumn.appendChild(ending);
+
+		body.append(debitColumn, creditColumn);
+		block.append(title, body);
 		report.appendChild(block);
 	}
 };
