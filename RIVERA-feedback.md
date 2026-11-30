@@ -41,20 +41,20 @@ This is using the ezfinance manager sample business.
   ledger tab. It's ok in the excel, but The description format is really bad to
   read, especially the debit credit balance.
 
-- Low priority: When you do a print UJBT and choose print out pdf file, the
+- (done) Low priority: When you do a print UJBT and choose print out pdf file, the
   text cannot be selected as it's like baked into an image itself rather than a
   standard text print. Perhaps an option to print it in csv form like the one
   in ledger tab is a good point of innovation as well. 
 
-- Low priority: exporting
-  the ledger tab and openning the csv file in ms excel, the owner's capital
-  account title has corrupted text. -AJE to Worksheet tabs are still WIP, no
-  probs about that.
+- (clarify) Low priority: exporting the ledger tab and openning the csv file in ms excel, 
+  the owner's capital account title has corrupted text. -AJE to Worksheet tabs 
+  are still WIP, no probs about that.
 
 In a seperate business I just called Bruh
-- High priority: Entering Journal entry does not enter or update the ledger
+- (clarify) High priority: Entering Journal entry does not enter or update the ledger
   entry until reloaded in the view option tab on very top. This also happens in
   the sample business as well.
+
 - Medium priority: When I add ref no. in add entry function in journal entry
   tab, it keeps saying that 2 and 3 are already taken. In order to input the
   2nd entry, I have to put ref no. 4. Then in putting the 3rd journal entry, i
@@ -62,34 +62,43 @@ In a seperate business I just called Bruh
 
 These are my previous input comments for stuff to work on. I removed the ones
 that are duplicated.
+
 - Low prioirity: No option for installer setup.  By default and no option, it
   install it in my appdata\local\programs. There should be a choice of either
   an automatic and manual install in the setup.
+
 - Very low prioirity: Chart of accounts is perfect! Couldn't ask for more.
   Maybe an indicator of contra asset like it was shown in unadjusted trial
   balance?
+
 - Medium Priority: Don't forget the currency denomination at the first debit
   account and credit account. Think about that later on in the end after
   getting the whole program to work
+
 - Low priority: There should be a another button tab to switch a one period
   month to another (i.e going from jan 1 to jan 31 to Feb 1 to Feb 28),
   otherwise, It's near perfect.
+
 - High priority: For ledger tab, Have an option view for T accounts like I had
   indicated in the outline. That's because in both practicing and calculating
   ledger balances, it's much more faster to see it in T account form than just
   the given ledger form from our lessons. Otherwise, all other functions like
   the assets sub tab, search function, and export is damn beautiful to see.
+
 - Medium priority: In Adjusted Trial Balance tab, it needs to have an option to
   view which one is adjusting entries for easy viewing. Also, AJE numbering can
-  help if there's no ref. -Balance sheet tab, closing entries, and post closing
+  help if there's no ref. Balance sheet tab, closing entries, and post closing
   trial balance is to be discussed in the future after core functionalities are
   done. I know what to do and what goes on in a balance sheet but that will be
   on hold for now till we get the core functions.
-- low priority: For the worksheet tab, As of now, it's very painful to look at
+
+- Low priority: For the worksheet tab, As of now, it's very painful to look at
   and is the saddest part of the program as of now.  please follow my outline
   in regards to worksheet tab form. It's based on the real columnar worksheet
   that actual accountants use and been thought in accounting school. I have
   many full worksheet example that starts from unadjusted trial balance to post
   closing trial balance. Complete with all the step by step processes if you
-  need to have more clarification as well. -Very low priority: Currency
-  denominations are needed in the first debit and credit account in a tab.
+  need to have more clarification as well. 
+
+- Very low priority: Currency denominations are needed in the first debit and
+  credit account in a tab.
