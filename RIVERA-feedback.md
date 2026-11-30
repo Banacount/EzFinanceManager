@@ -51,11 +51,11 @@ This is using the ezfinance manager sample business.
   are still WIP, no probs about that.
 
 In a seperate business I just called Bruh
-- (clarify) High priority: Entering Journal entry does not enter or update the ledger
+- (done) High priority: Entering Journal entry does not enter or update the ledger
   entry until reloaded in the view option tab on very top. This also happens in
   the sample business as well.
 
-- Medium priority: When I add ref no. in add entry function in journal entry
+- (I can't really replicate it) Medium priority: When I add ref no. in add entry function in journal entry
   tab, it keeps saying that 2 and 3 are already taken. In order to input the
   2nd entry, I have to put ref no. 4. Then in putting the 3rd journal entry, i
   need to put ref no 5 in order to add the entry.

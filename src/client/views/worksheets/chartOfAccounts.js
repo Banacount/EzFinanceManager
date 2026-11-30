@@ -1,4 +1,5 @@
 import { getBusinessId } from '../../renderer.js';
+import { loadWorkspaceData } from '../businessMenu.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
 const { ipcRenderer } = require('electron');
 
@@ -238,7 +239,7 @@ control.init = () => {
 			if (!contactForAccount.didFail) {
 				alert(accountID ? "Successfully Updated Account!" : "Successfully Added Account!");
 				closeFormModal();
-				control.fetchAccounts();
+				loadWorkspaceData();
 			} else {
 				alert(contactForAccount.message);
 			}
@@ -267,7 +268,7 @@ control.init = () => {
 				alert("Successfully Deleted Account(s)!");
 				closeDeleteModal();
 				exitSelectionMode();
-				control.fetchAccounts();
+				loadWorkspaceData();
 			} else {
 				alert(contactForDelete.message);
 			}

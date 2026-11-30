@@ -1,5 +1,6 @@
 import { getBusinessId, getBusinessName } from '../../renderer.js';
 import { getSetting } from '../../settings.js';
+import { loadWorkspaceData } from '../businessMenu.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
 import { fetchAccounts, formatAmount } from './reportData.js';
 const { ipcRenderer } = require('electron');
@@ -141,7 +142,7 @@ control.init = () => {
 			if (!contactForAdjustment.didFail) {
 				alert("Successfully Added Adjusting Entry!");
 				closeAdjustmentModal();
-				control.fetchAdjustments();
+				loadWorkspaceData();
 			} else {
 				alert(contactForAdjustment.message);
 			}

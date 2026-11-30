@@ -1,5 +1,6 @@
 import { getBusinessId } from '../../renderer.js';
 import { getSetting } from '../../settings.js';
+import { loadWorkspaceData } from '../businessMenu.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
 const { ipcRenderer } = require('electron');
 
@@ -230,7 +231,7 @@ control.init = () => {
 			if (!contactForVoid.didFail) {
 				alert("Successfully Voided Journal Entry!");
 				closeVoidModal();
-				control.fetchJournalEntries();
+				loadWorkspaceData();
 			} else {
 				alert(contactForVoid.message);
 			}
@@ -262,7 +263,7 @@ control.init = () => {
 			if (!contactForEntry.didFail) {
 				alert("Successfully Added Journal Entry!");
 				closeEntryModal();
-				control.fetchJournalEntries();
+				loadWorkspaceData();
 			} else {
 				alert(contactForEntry.message);
 			}
