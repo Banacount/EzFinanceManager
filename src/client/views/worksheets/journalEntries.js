@@ -1,4 +1,5 @@
 import { getBusinessId } from '../../renderer.js';
+import { getSetting } from '../../settings.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
 const { ipcRenderer } = require('electron');
 
@@ -190,7 +191,7 @@ control.init = () => {
 		const voidEntry = {
 			BusinessID: getBusinessId(),
 			EntryID: control.voidingEntryID,
-			VoidedBy: "System"
+			VoidedBy: getSetting('creatorName')
 		};
 
 		voidConfirmBtn.disabled = true;
@@ -273,7 +274,7 @@ control.openJournalEntryModal = async () => {
 	document.getElementById("entryDateInput").value = new Date().toISOString().slice(0, 10);
 	document.getElementById("entryReferenceInput").value = "";
 	document.getElementById("entryDescriptionInput").value = "";
-	document.getElementById("entryCreatedByInput").value = "System";
+	document.getElementById("entryCreatedByInput").value = getSetting('creatorName');
 	document.getElementById("journalEntryLines").innerHTML = "";
 
 	control.addJournalLine(control.modalAccounts);

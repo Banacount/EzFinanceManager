@@ -46,6 +46,10 @@ control.init = () => {
 	startBtn.addEventListener('click', (e) => {
 		loadPage('business-menu');
 	});
+
+	settingsBtn.addEventListener('click', (e) => {
+		loadPage('settings');
+	});
 }
 
 export default control;

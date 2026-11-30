@@ -1,4 +1,5 @@
 import { getBusinessId, getBusinessName } from '../../renderer.js';
+import { getSetting } from '../../settings.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
 import { fetchAccounts, formatAmount } from './reportData.js';
 const { ipcRenderer } = require('electron');
@@ -187,7 +188,7 @@ control.openAdjustmentModal = async () => {
 	document.getElementById("adjustmentReferenceInput").value = "";
 	document.getElementById("adjustmentTypeInput").value = "Deferral";
 	document.getElementById("adjustmentDescriptionInput").value = "";
-	document.getElementById("adjustmentCreatedByInput").value = "System";
+	document.getElementById("adjustmentCreatedByInput").value = getSetting('creatorName');
 	document.getElementById("adjustmentLines").innerHTML = "";
 
 	control.addAdjustmentLine(control.modalAccounts);

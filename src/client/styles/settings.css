@@ -1,0 +1,205 @@
+.settings-container {
+	width: 100%;
+	height: 100%;
+	position: fixed;
+	padding: 3rem 4rem;
+	box-sizing: border-box;
+	overflow-y: auto;
+	background-color: var(--bg-color);
+	color: var(--fg-color-1);
+}
+
+#settingsBackBtn {
+	border: 0px solid;
+	padding: 0;
+	background-color: transparent;
+	color: var(--fg-color-3);
+	font-size: 1rem;
+	outline: none;
+}
+
+#settingsBackBtn:hover {
+	text-decoration: underline;
+}
+
+.settings-header {
+	margin-bottom: 2rem;
+}
+
+.settings-header h1 {
+	margin-top: 0.75rem;
+	font-size: 2rem;
+}
+
+.settings-header p {
+	margin-top: 0.4rem;
+	color: var(--fg-color-3);
+}
+
+.settings-layout {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.5rem;
+}
+
+.settings-card {
+	background-color: var(--white);
+	border: 1px solid var(--border-color-2);
+	border-radius: 1rem;
+	padding: 1.5rem;
+	box-sizing: border-box;
+}
+
+.settings-card h2 {
+	font-size: 1.25rem;
+	margin-bottom: 0.3rem;
+}
+
+.settings-card-description {
+	color: var(--fg-color-3);
+	font-size: 0.9rem;
+}
+
+.settings-field {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1.5rem;
+	padding: 1rem 0;
+	border-bottom: 1px solid var(--border-color-2);
+}
+
+.settings-field label {
+	font-weight: 600;
+}
+
+.settings-field p {
+	margin-top: 0.25rem;
+	font-size: 0.85rem;
+	color: var(--fg-color-3);
+}
+
+.settings-field select,
+.settings-field input {
+	width: 12rem;
+	height: 2.5rem;
+	flex-shrink: 0;
+	box-sizing: border-box;
+	padding-left: 0.75rem;
+	padding-right: 0.75rem;
+	border: 1px solid var(--border-color-1);
+	border-radius: 0.6rem;
+	background-color: var(--white);
+	color: var(--fg-color-1);
+	font-size: 0.9rem;
+	outline: none;
+}
+
+.settings-field select:focus,
+.settings-field input:focus {
+	border-color: var(--fg-color-2);
+}
+
+.settings-preview {
+	margin-top: 1rem;
+	padding: 1rem;
+	border-radius: 0.75rem;
+	background-color: var(--bg-color);
+}
+
+.settings-preview > span {
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--fg-color-3);
+}
+
+.settings-preview-btn {
+	display: block;
+	margin-top: 0.5rem;
+	padding: 0.5rem 1rem;
+	border: 0px solid;
+	border-radius: 0.6rem;
+	background-color: var(--fg-color-2);
+	color: var(--white);
+	font-weight: 600;
+}
+
+.settings-preview .coa-table {
+	width: 100%;
+	margin-top: 0.75rem;
+	border-collapse: collapse;
+	table-layout: fixed;
+	font-size: 0.85rem;
+}
+
+.settings-preview .coa-table th,
+.settings-preview .coa-table td {
+	border: 1px solid var(--border-color-2);
+	padding: 0.5rem;
+	text-align: left;
+}
+
+.settings-preview .coa-table th {
+	color: var(--fg-color-2);
+	font-weight: 600;
+}
+
+.settings-footer {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 1.5rem;
+}
+
+.settings-reset-btn {
+	padding: 0.6rem 1.25rem;
+	border: 1px solid var(--border-color-1);
+	border-radius: 0.6rem;
+	background-color: var(--white);
+	color: var(--fg-color-1);
+	font-weight: 600;
+}
+
+.settings-reset-btn:hover {
+	background-color: var(--bg-color);
+}
+
+body.density-compact .workspace-container .content .coa-table-wrap .coa-table thead th,
+body.density-compact .settings-preview .coa-table th {
+	padding: 0.4rem 0.6rem !important;
+}
+
+body.density-compact .workspace-container .content .coa-table-wrap .coa-table tbody td,
+body.density-compact .settings-preview .coa-table td {
+	padding: 0.4rem 0.6rem !important;
+}
+
+body.density-relaxed .workspace-container .content .coa-table-wrap .coa-table thead th,
+body.density-relaxed .settings-preview .coa-table th {
+	padding: 1rem 1.1rem !important;
+}
+
+body.density-relaxed .workspace-container .content .coa-table-wrap .coa-table tbody td,
+body.density-relaxed .settings-preview .coa-table td {
+	padding: 1.1rem 1.1rem !important;
+}
+
+@media (max-width: 60rem) {
+	.settings-container {
+		padding: 2rem;
+	}
+
+	.settings-layout {
+		grid-template-columns: 1fr;
+	}
+
+	.settings-field {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 0.6rem;
+	}
+
+	.settings-field select,
+	.settings-field input {
+		width: 100%;
+	}
+}

@@ -1,7 +1,9 @@
 import { default as mainMenu } from './views/mainMenu.js'
 import { default as notFound } from './views/notFound.js'
 import { default as businessMenu } from './views/businessMenu.js'
+import { default as settings } from './views/settings.js'
 import { default as worksheet } from './views/worksheet.js';
+import { applySettings } from './settings.js';
 
 // Worksheets
 import { default as chartOfAccounts } from './views/worksheets/chartOfAccounts.js';
@@ -18,10 +20,13 @@ import { default as pcbt } from './views/worksheets/pcbt.js';
 const CURRENT_BUSINESS_ID = "current_business_id";
 const CURRENT_BUSINESS_NAME = "current_business_name";
 
+applySettings();
+
 const pages = [
 	notFound,
 	mainMenu,
 	businessMenu,
+	settings,
 	chartOfAccounts,
 	journalEntries,
 	ledger,
