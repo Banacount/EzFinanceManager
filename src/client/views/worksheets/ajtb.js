@@ -1,8 +1,13 @@
+import { getBusinessName } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
+import { balanceBySide, fetchPostedAdjustmentLines, fetchPostedJournalLines, formatAmount, groupAccountLines, printReport } from './reportData.js';
 
 const control = {};
 
 control.name = 'ajtb';
+control.lines = [];
+control.adjustedAccountCodes = new Set();
+control.showAdjustingEntries = false;
 
 control.render = () => {
 	return renderWorkspaceLayout(
@@ -14,8 +19,15 @@ control.render = () => {
 					<p class="coa-subtitle">Juan’s Bakery · As of Jan 31, 2026</p>
 				</div>
 				<div class="coa-actions">
-					<button type="button" class="coa-secondary-btn">Print AJTB</button>
+					<button type="button" class="coa-secondary-btn" id="printAjtbBtn">Print AJTB</button>
 				</div>
+			</div>
+
+			<div class="coa-filters">
+				<label class="ledger-view-toggle">
+					<input type="checkbox" id="showAdjustingEntriesInput">
+					Show adjusting entries
+				</label>
 			</div>
 
 			<div class="coa-table-wrap">
@@ -28,86 +40,7 @@ control.render = () => {
 							<th class="text-right">Credit</th>
 						</tr>
 					</thead>
-					<tbody>
-						<tr>
-							<td class="col-no tabular-nums">110</td>
-							<td class="col-title">Cash</td>
-							<td class="text-right mono-nums">139,000.00</td>
-							<td class="text-right mono-nums"></td>
-						</tr>
-						<tr>
-							<td class="col-no tabular-nums">120</td>
-							<td class="col-title">Accounts receivable</td>
-							<td class="text-right mono-nums">14,000.00</td>
-							<td class="text-right mono-nums"></td>
-						</tr>
-						<tr>
-							<td class="col-no tabular-nums">155</td>
-							<td class="col-title">Prepaid rent</td>
-							<td class="text-right mono-nums">24,000.00</td>
-							<td class="text-right mono-nums"></td>
-						</tr>
-						<tr>
-							<td class="col-no tabular-nums">190</td>
-							<td class="col-title">Equipment</td>
-							<td class="text-right mono-nums">65,000.00</td>
-							<td class="text-right mono-nums"></td>
-						</tr>
-						<tr>
-							<td class="col-no tabular-nums">195</td>
-							<td class="col-title"><span>Accumulated depreciation-equipment</span><span class="contra-tag">contra</span></td>
-							<td class="text-right mono-nums"></td>
-							<td class="text-right mono-nums">1,350.00</td>
-						</tr>
-						<tr>
-							<td class="col-no tabular-nums">210</td>
-							<td class="col-title">Accounts payable</td>
-							<td class="text-right mono-nums"></td>
-							<td class="text-right mono-nums">65,000.00</td>
-						</tr>
-						<tr>
-							<td class="col-no tabular-nums">310</td>
-							<td class="col-title">Owner’s capital</td>
-							<td class="text-right mono-nums"></td>
-							<td class="text-right mono-nums">150,000.00</td>
-						</tr>
-						<tr>
-							<td class="col-no tabular-nums">320</td>
-							<td class="col-title"><span>Owner’s drawings</span><span class="contra-tag">contra</span></td>
-							<td class="text-right mono-nums">5,000.00</td>
-							<td class="text-right mono-nums"></td>
-						</tr>
-						<tr>
-							<td class="col-no tabular-nums">410</td>
-							<td class="col-title">Service fee</td>
-							<td class="text-right mono-nums"></td>
-							<td class="text-right mono-nums">62,500.00</td>
-						</tr>
-						<tr>
-							<td class="col-no tabular-nums">520</td>
-							<td class="col-title">Salaries expense</td>
-							<td class="text-right mono-nums">18,500.00</td>
-							<td class="text-right mono-nums"></td>
-						</tr>
-						<tr>
-							<td class="col-no tabular-nums"></td>
-							<td class="col-title">Rent expense</td>
-							<td class="text-right mono-nums">12,000.00</td>
-							<td class="text-right mono-nums"></td>
-						</tr>
-						<tr>
-							<td class="col-no tabular-nums"></td>
-							<td class="col-title">Depreciation expense</td>
-							<td class="text-right mono-nums">1,350.00</td>
-							<td class="text-right mono-nums"></td>
-						</tr>
-						<tr class="total-row">
-							<td class="col-no"></td>
-							<td class="col-title">Total</td>
-							<td class="text-right mono-nums">278,850.00</td>
-							<td class="text-right mono-nums">278,850.00</td>
-						</tr>
-					</tbody>
+					<tbody id="adjustedTrialBalanceRows"></tbody>
 				</table>
 			</div>
 		`,
@@ -116,6 +49,112 @@ control.render = () => {
 
 control.init = () => {
 	initWorkspaceNav(control.name);
+	document.getElementById("printAjtbBtn").addEventListener("click", () => printReport());
+	document.getElementById("showAdjustingEntriesInput").addEventListener("change", (e) => {
+		control.showAdjustingEntries = e.target.checked;
+		control.renderAdjustedTrialBalance();
+	});
+};
+
+control.updateSubtitle = () => {
+	const subtitle = document.querySelector(`#${control.name} .coa-subtitle`);
+	if (subtitle) {
+		subtitle.textContent = `${getBusinessName() || 'Business'} · As of Jan 31, 2026`;
+	}
+};
+
+control.fetchAdjustedTrialBalanceLines = async () => {
+	const [journalLines, adjustmentLines] = await Promise.all([
+		fetchPostedJournalLines(),
+		fetchPostedAdjustmentLines()
+	]);
+	if (!journalLines || !adjustmentLines) return;
+
+	control.lines = [...journalLines, ...adjustmentLines];
+	control.adjustedAccountCodes = new Set(adjustmentLines.map(line => line.AccountCode));
+	control.renderAdjustedTrialBalance();
+};
+
+control.renderAdjustedTrialBalance = () => {
+	const tableBody = document.getElementById("adjustedTrialBalanceRows");
+	tableBody.innerHTML = "";
+	control.updateSubtitle();
+
+	const accounts = groupAccountLines(control.lines);
+	if (accounts.length === 0) {
+		const tr = document.createElement('tr');
+		const empty_ = document.createElement('td');
+		empty_.colSpan = 4;
+		empty_.textContent = "No posted journal or adjusting entries yet.";
+		tr.appendChild(empty_);
+		tableBody.appendChild(tr);
+		return;
+	}
+
+	let totalDebit = 0;
+	let totalCredit = 0;
+
+	for (const account of accounts) {
+		const tr = document.createElement('tr');
+		const no_ = document.createElement('td');
+		const title_ = document.createElement('td');
+		const debit_ = document.createElement('td');
+		const credit_ = document.createElement('td');
+
+		const balance = balanceBySide(account);
+		const debitBalance = balance >= 0 ? balance : 0;
+		const creditBalance = balance < 0 ? -balance : 0;
+
+		totalDebit += debitBalance;
+		totalCredit += creditBalance;
+
+		no_.className = 'col-no tabular-nums';
+		title_.className = 'col-title';
+		debit_.className = 'text-right mono-nums';
+		credit_.className = 'text-right mono-nums';
+
+		no_.textContent = account.accountCode;
+		const expectedNormal = ['Asset', 'Expenses'].includes(account.accountType) ? 'Debit' : 'Credit';
+		const isContra = account.normalBalance !== expectedNormal;
+		const nameSpan = document.createElement('span');
+		nameSpan.textContent = account.accountName;
+		title_.appendChild(nameSpan);
+		if (isContra) {
+			const contraTag = document.createElement('span');
+			contraTag.className = 'contra-tag';
+			contraTag.textContent = 'contra';
+			title_.appendChild(contraTag);
+		}
+		if (control.showAdjustingEntries && control.adjustedAccountCodes.has(account.accountCode)) {
+			const ajeTag = document.createElement('span');
+			ajeTag.className = 'aje-tag';
+			ajeTag.textContent = 'AJE';
+			title_.appendChild(ajeTag);
+			tr.classList.add('has-adjustment');
+		}
+		debit_.textContent = debitBalance > 0 ? formatAmount(debitBalance) : "";
+		credit_.textContent = creditBalance > 0 ? formatAmount(creditBalance) : "";
+
+		tr.append(no_, title_, debit_, credit_);
+		tableBody.appendChild(tr);
+	}
+
+	const totalRow = document.createElement('tr');
+	const totalSpacer = document.createElement('td');
+	const totalTitle = document.createElement('td');
+	const totalDebit_ = document.createElement('td');
+	const totalCredit_ = document.createElement('td');
+
+	totalRow.className = 'total-row';
+	totalTitle.className = 'col-title';
+	totalDebit_.className = 'text-right mono-nums';
+	totalCredit_.className = 'text-right mono-nums';
+	totalTitle.textContent = 'Total';
+	totalDebit_.textContent = formatAmount(totalDebit);
+	totalCredit_.textContent = formatAmount(totalCredit);
+
+	totalRow.append(totalSpacer, totalTitle, totalDebit_, totalCredit_);
+	tableBody.appendChild(totalRow);
 };
 
 export default control;

@@ -85,14 +85,14 @@ that are duplicated.
   the given ledger form from our lessons. Otherwise, all other functions like
   the assets sub tab, search function, and export is damn beautiful to see.
 
-- Medium priority: In Adjusted Trial Balance tab, it needs to have an option to
+- (done) Medium priority: In Adjusted Trial Balance tab, it needs to have an option to
   view which one is adjusting entries for easy viewing. Also, AJE numbering can
   help if there's no ref. Balance sheet tab, closing entries, and post closing
   trial balance is to be discussed in the future after core functionalities are
   done. I know what to do and what goes on in a balance sheet but that will be
   on hold for now till we get the core functions.
 
-- Low priority: For the worksheet tab, As of now, it's very painful to look at
+- (figma please) Low priority: For the worksheet tab, As of now, it's very painful to look at
   and is the saddest part of the program as of now.  please follow my outline
   in regards to worksheet tab form. It's based on the real columnar worksheet
   that actual accountants use and been thought in accounting school. I have
@@ -100,5 +100,5 @@ that are duplicated.
   closing trial balance. Complete with all the step by step processes if you
   need to have more clarification as well. 
 
-- Very low priority: Currency denominations are needed in the first debit and
+- (on the next build) Very low priority: Currency denominations are needed in the first debit and
   credit account in a tab.
