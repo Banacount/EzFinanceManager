@@ -19,10 +19,22 @@ const DENSITY_CLASSES = {
 	relaxed: 'density-relaxed'
 };
 
+export const CURRENCY_SYMBOLS = {
+	none: '',
+	php: '₱',
+	usd: '$',
+	eur: '€',
+	gbp: '£'
+};
+
 export const DEFAULT_SETTINGS = {
 	accentColor: 'teal',
 	interfaceSize: 'default',
 	tableDensity: 'default',
+	restoreLastPage: 'true',
+	hideVoidedEntries: 'true',
+	currencySymbol: 'none',
+	dateFormat: 'YYYY-MM-DD',
 	creatorName: 'System'
 };
 

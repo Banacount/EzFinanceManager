@@ -2,6 +2,7 @@ import { getBusinessId } from '../../renderer.js';
 import { getSetting } from '../../settings.js';
 import { loadWorkspaceData } from '../businessMenu.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
+import { formatAmount, formatDate } from './reportData.js';
 const { ipcRenderer } = require('electron');
 
 const control = {};
@@ -10,16 +11,11 @@ control.name = 'journal-entries';
 control.entries = null;
 control.activeFilter = '';
 control.activeSearch = '';
-control.hideVoided = true;
+control.hideVoided = getSetting('hideVoidedEntries') !== 'false';
 control.modalAccounts = [];
 control.lineUndoStack = [];
 control.lineRedoStack = [];
 control.voidingEntryID = null;
-
-const formatAmount = (amount) => (amount / 100).toLocaleString('en-US', {
-	minimumFractionDigits: 2,
-	maximumFractionDigits: 2
-});
 
 const toCentavos = (value) => Math.round(Number(value || 0) * 100);
 
@@ -66,7 +62,7 @@ control.render = () => {
 				<button type="button" data-filter="on-account">On Account</button>
 				<button type="button" data-filter="expenses">Expenses</button>
 				<label class="je-hide-voided-toggle">
-					<input type="checkbox" id="hideVoidedEntriesInput" checked>
+					<input type="checkbox" id="hideVoidedEntriesInput"${control.hideVoided ? ' checked' : ''}>
 					Hide voided entries
 				</label>
 			</div>
@@ -442,7 +438,7 @@ control.renderEntryRows = (entries) => {
 			debit_.className = 'text-right mono-nums';
 			credit_.className = 'text-right mono-nums';
 
-			date_.textContent = index === 0 ? entry.EntryDate : "";
+			date_.textContent = index === 0 ? formatDate(entry.EntryDate) : "";
 			particulars_.textContent = line.AccountName;
 			ref_.textContent = line.AccountCode;
 			debit_.textContent = line.Debit > 0 ? formatAmount(line.Debit) : "";

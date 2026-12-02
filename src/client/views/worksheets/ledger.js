@@ -1,6 +1,6 @@
 import { getBusinessName } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { displayBalance, fetchPostedJournalLines, formatAmount, groupAccountLines, signedBalance } from './reportData.js';
+import { displayBalance, fetchPostedJournalLines, formatAmount, formatDate, groupAccountLines, signedBalance } from './reportData.js';
 const { ipcRenderer } = require('electron');
 
 const control = {};
@@ -225,7 +225,7 @@ control.renderLedger = () => {
 			credit_.className = 'text-right mono-nums';
 			balance_.className = 'text-right mono-nums';
 
-			date_.textContent = line.EntryDate;
+			date_.textContent = formatDate(line.EntryDate);
 			description_.textContent = line.Description;
 			debit_.textContent = line.Debit > 0 ? formatAmount(line.Debit) : "";
 			credit_.textContent = line.Credit > 0 ? formatAmount(line.Credit) : "";
@@ -289,7 +289,7 @@ control.renderTAccounts = (accounts, report) => {
 			description_.className = 't-account-description';
 			amount_.className = 't-account-amount mono-nums';
 
-			date_.textContent = line.EntryDate;
+			date_.textContent = formatDate(line.EntryDate);
 			description_.textContent = line.Description;
 			amount_.textContent = formatAmount(amount);
 

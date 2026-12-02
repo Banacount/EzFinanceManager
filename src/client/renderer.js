@@ -3,7 +3,7 @@ import { default as notFound } from './views/notFound.js'
 import { default as businessMenu, loadWorkspaceData } from './views/businessMenu.js'
 import { default as settings } from './views/settings.js'
 import { default as worksheet } from './views/worksheet.js';
-import { applySettings } from './settings.js';
+import { applySettings, getSetting } from './settings.js';
 
 // Worksheets
 import { default as chartOfAccounts } from './views/worksheets/chartOfAccounts.js';
@@ -119,7 +119,7 @@ const isWorkspacePage = (pageName) => {
 const businessId = getBusinessId();
 const hasBusiness = businessId !== '' && Number(businessId) >= 0;
 
-let restoredPage = getCurrentPage();
+let restoredPage = getSetting('restoreLastPage') === 'false' ? 'main-menu' : getCurrentPage();
 if (!hasBusiness && isWorkspacePage(restoredPage)) {
 	restoredPage = 'business-menu';
 }

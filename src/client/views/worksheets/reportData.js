@@ -1,13 +1,32 @@
 import { getBusinessId } from '../../renderer.js';
+import { CURRENCY_SYMBOLS, getSetting } from '../../settings.js';
 const { ipcRenderer } = require('electron');
 
 export function formatAmount(amount) {
+	const symbol = CURRENCY_SYMBOLS[getSetting('currencySymbol')] ?? '';
 	const absoluteAmount = Math.abs(amount / 100).toLocaleString('en-US', {
 		minimumFractionDigits: 2,
 		maximumFractionDigits: 2
 	});
+	const formatted = symbol ? `${symbol}${absoluteAmount}` : absoluteAmount;
 
-	return amount < 0 ? `(${absoluteAmount})` : absoluteAmount;
+	return amount < 0 ? `(${formatted})` : formatted;
+}
+
+export function formatDate(dateString) {
+	if (!dateString) return '';
+	const [year, month, day] = dateString.split('-');
+	if (!year || !month || !day) return dateString;
+
+	const format = getSetting('dateFormat');
+	if (format === 'MM/DD/YYYY') return `${month}/${day}/${year}`;
+	if (format === 'DD/MM/YYYY') return `${day}/${month}/${year}`;
+	if (format === 'MMM DD, YYYY') {
+		const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+		const monthName = months[Number(month) - 1] || month;
+		return `${monthName} ${day}, ${year}`;
+	}
+	return dateString;
 }
 
 export async function fetchAccounts() {
