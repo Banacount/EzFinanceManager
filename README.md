@@ -14,7 +14,7 @@
 - [x] Work: closing entries
 - [x] Work: pcbt
 - [x] Work: worksheet
-- [ ] Settings menu controls.
+- [x] Settings menu controls.
 
 ---
 
