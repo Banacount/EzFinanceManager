@@ -372,7 +372,18 @@ control.renderAccountRows = (accounts) => {
 		normal_.className = 'col-normal';
 
 		tabular_nums_.append(checkbox, document.createTextNode(account.AccountCode));
-		title_.textContent = account.AccountName;
+		const expectedNormal = ['Asset', 'Expenses'].includes(account.AccountType) ? 'Debit' : 'Credit';
+		const isContra = account.NormalBalance !== expectedNormal;
+		title_.textContent = '';
+		const nameSpan = document.createElement('span');
+		nameSpan.textContent = account.AccountName;
+		title_.appendChild(nameSpan);
+		if (isContra) {
+			const contraTag = document.createElement('span');
+			contraTag.className = 'contra-tag';
+			contraTag.textContent = 'contra';
+			title_.appendChild(contraTag);
+		}
 		class_.textContent = account.AccountType;
 		normal_.textContent = account.NormalBalance;
 

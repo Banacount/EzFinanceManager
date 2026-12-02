@@ -55,7 +55,7 @@ In a seperate business I just called Bruh
   entry until reloaded in the view option tab on very top. This also happens in
   the sample business as well.
 
-- (I can't really replicate it) Medium priority: When I add ref no. in add entry function in journal entry
+- (fixed?) Medium priority: When I add ref no. in add entry function in journal entry
   tab, it keeps saying that 2 and 3 are already taken. In order to input the
   2nd entry, I have to put ref no. 4. Then in putting the 3rd journal entry, i
   need to put ref no 5 in order to add the entry.
@@ -63,23 +63,23 @@ In a seperate business I just called Bruh
 These are my previous input comments for stuff to work on. I removed the ones
 that are duplicated.
 
-- Low prioirity: No option for installer setup.  By default and no option, it
+- (electron built-in)Low prioirity: No option for installer setup.  By default and no option, it
   install it in my appdata\local\programs. There should be a choice of either
   an automatic and manual install in the setup.
 
-- Very low prioirity: Chart of accounts is perfect! Couldn't ask for more.
+- (done) Very low prioirity: Chart of accounts is perfect! Couldn't ask for more.
   Maybe an indicator of contra asset like it was shown in unadjusted trial
   balance?
 
-- Medium Priority: Don't forget the currency denomination at the first debit
+- (later) Medium Priority: Don't forget the currency denomination at the first debit
   account and credit account. Think about that later on in the end after
   getting the whole program to work
 
-- Low priority: There should be a another button tab to switch a one period
+- (clarify) Low priority: There should be a another button tab to switch a one period
   month to another (i.e going from jan 1 to jan 31 to Feb 1 to Feb 28),
   otherwise, It's near perfect.
 
-- High priority: For ledger tab, Have an option view for T accounts like I had
+- (done) High priority: For ledger tab, Have an option view for T accounts like I had
   indicated in the outline. That's because in both practicing and calculating
   ledger balances, it's much more faster to see it in T account form than just
   the given ledger form from our lessons. Otherwise, all other functions like
