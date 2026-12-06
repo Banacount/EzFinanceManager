@@ -91,10 +91,10 @@ control.renderIncomeStatement = () => {
 		tableBody.appendChild(tr);
 	};
 
-	const totalRevenue = revenues.reduce((total, account) => total + account.balance, 0);
+	const totalIncome = revenues.reduce((total, account) => total + account.balance, 0);
 	const totalExpenses = expenses.reduce((total, account) => total + account.balance, 0);
 
-	addSection('Revenue');
+	addSection('Income');
 	for (const account of revenues) {
 		addRow(account.accountName, account.balance);
 	}
@@ -104,7 +104,7 @@ control.renderIncomeStatement = () => {
 		addRow(account.accountName, account.balance);
 	}
 	addRow('Total expenses', totalExpenses);
-	addRow('Net Income', totalRevenue - totalExpenses, 'total-row');
+	addRow('Net Income', totalIncome - totalExpenses, 'total-row');
 };
 
 export default control;

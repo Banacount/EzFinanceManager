@@ -107,9 +107,9 @@ that are duplicated.
 Cycle 2:
 - AJE, balance sheet, closing entries, pcbt, and worksheet is wip
 
-- Income statement is still in wip. Remeber to switch revenue to income
+- (done)Income statement is still in wip. Remeber to switch revenue to income
 
-- In worksheet, remember to follow the format of a complete worksheet. I can
+- (done)In worksheet, remember to follow the format of a complete worksheet. I can
   provide it again when we get to that point.
 
 - qol feature: when you export pdf, file explorer should open where it was
