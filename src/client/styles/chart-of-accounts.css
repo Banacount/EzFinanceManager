@@ -345,6 +345,85 @@
 	background-color: rgba(180, 83, 9, 0.06);
 }
 
+.workspace-container .content .worksheet-wrap {
+	overflow-x: auto;
+}
+
+.workspace-container .content .coa-table.worksheet-table {
+	min-width: 78rem;
+	font-size: 0.85rem;
+}
+
+.workspace-container .content .coa-table.worksheet-table th,
+.workspace-container .content .coa-table.worksheet-table td {
+	padding: 0.65rem 0.6rem;
+	white-space: nowrap;
+}
+
+.workspace-container .content .coa-table.worksheet-table th.worksheet-account-col,
+.workspace-container .content .coa-table.worksheet-table td.worksheet-account-col {
+	min-width: 14rem;
+	white-space: normal;
+}
+
+.workspace-container .content .coa-table.worksheet-table thead .worksheet-group-row th {
+	text-align: center;
+	border-bottom: 2px solid black;
+}
+
+.workspace-container .content .coa-table.worksheet-table thead .worksheet-group-row th.worksheet-group {
+	border-left: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.workspace-container .content .coa-table.worksheet-table thead .worksheet-subhead-row th {
+	text-align: center;
+	font-size: 0.78rem;
+	border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.workspace-container .content .coa-table.worksheet-table thead .worksheet-subhead-row th:first-child {
+	border-left: none;
+}
+
+.workspace-container .content .coa-table.worksheet-table tbody td:nth-child(2n+3),
+.workspace-container .content .coa-table.worksheet-table tbody td:nth-child(2),
+.workspace-container .content .coa-table.worksheet-table thead .worksheet-subhead-row th {
+	/* keep numeric columns aligned */
+}
+
+.workspace-container .content .coa-table.worksheet-table tbody td:nth-child(even) {
+	border-left: 1px solid #ECEFF3;
+}
+
+.workspace-container .content .coa-table.worksheet-table tbody td:nth-child(odd):not(:first-child) {
+	border-left: 1px solid #F5F7FA;
+}
+
+.workspace-container .content .coa-table.worksheet-table tbody td:nth-child(2),
+.workspace-container .content .coa-table.worksheet-table tbody td:nth-child(4),
+.workspace-container .content .coa-table.worksheet-table tbody td:nth-child(6),
+.workspace-container .content .coa-table.worksheet-table tbody td:nth-child(8),
+.workspace-container .content .coa-table.worksheet-table tbody td:nth-child(10),
+.workspace-container .content .coa-table.worksheet-table tbody td:nth-child(12) {
+	border-left: 1px solid #D7DDE5;
+}
+
+.workspace-container .content .coa-table.worksheet-table tbody tr.worksheet-net-income-row td {
+	font-weight: 600;
+	color: var(--fg-color-1);
+	background-color: #FAFBFC;
+}
+
+.workspace-container .content .coa-table.worksheet-table tbody tr.worksheet-grand-total-row td {
+	border-top: 1px solid #222222;
+}
+
+.workspace-note {
+	margin-top: 0.85rem;
+	font-size: 0.88rem;
+	color: var(--fg-color-3);
+}
+
 .workspace-container .content .coa-table-wrap .coa-table .text-right {
 	text-align: right;
 	padding-right: 1.25rem;

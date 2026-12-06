@@ -1,12 +1,14 @@
 import { getBusinessName } from '../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from './workspaceHeader.js';
-import { balanceBySide, fetchPostedAdjustmentLines, fetchPostedJournalLines, formatAmount, groupAccountLines } from './worksheets/reportData.js';
+import { fetchPostedAdjustmentLines, fetchPostedJournalLines, formatAmount, groupAccountLines } from './worksheets/reportData.js';
 
 const control = {};
 
+// page name
 control.name = 'worksheet';
 control.rows = [];
 
+// render html page
 control.render = () => {
 	return renderWorkspaceLayout(
 		control.name,
@@ -14,26 +16,35 @@ control.render = () => {
 			<div class="coa-header">
 				<div>
 					<h2>Accounting Worksheet</h2>
-					<p class="coa-subtitle">Juan’s Bakery · For the month ended Jan 31, 2026</p>
+					<p class="coa-subtitle">${getBusinessName() || "Business"}</p>
 				</div>
 				<div class="coa-actions">
 					<button type="button" class="coa-secondary-btn" id="exportWorksheetBtn">Export CSV</button>
 				</div>
 			</div>
 
-			<div class="coa-table-wrap">
-				<table class="coa-table" style="min-width: 60rem;">
+			<div class="coa-table-wrap worksheet-wrap">
+				<table class="coa-table worksheet-table">
 					<thead>
-						<tr>
-							<th>Account title</th>
-							<th class="text-right">UJBT Dr</th>
-							<th class="text-right">UJBT Cr</th>
-							<th class="text-right">Adj Dr</th>
-							<th class="text-right">Adj Cr</th>
-							<th class="text-right">AJTB Dr</th>
-							<th class="text-right">AJTB Cr</th>
-							<th class="text-right">IS Dr/Cr</th>
-							<th class="text-right">BS Dr/Cr</th>
+						<tr class="worksheet-group-row">
+							<th rowspan="2" class="worksheet-account-col">Account Title</th>
+							<th colspan="2" class="worksheet-group">Unadjusted Trial Balance</th>
+							<th colspan="2" class="worksheet-group">Adjustments</th>
+							<th colspan="2" class="worksheet-group">Adjusted Trial Balance</th>
+							<th colspan="2" class="worksheet-group">Income Statement</th>
+							<th colspan="2" class="worksheet-group">Balance Sheet</th>
+						</tr>
+						<tr class="worksheet-subhead-row">
+							<th class="text-right">Dr</th>
+							<th class="text-right">Cr</th>
+							<th class="text-right">Dr</th>
+							<th class="text-right">Cr</th>
+							<th class="text-right">Dr</th>
+							<th class="text-right">Cr</th>
+							<th class="text-right">Dr</th>
+							<th class="text-right">Cr</th>
+							<th class="text-right">Dr</th>
+							<th class="text-right">Cr</th>
 						</tr>
 					</thead>
 					<tbody id="worksheetRows"></tbody>
@@ -43,6 +54,7 @@ control.render = () => {
 	);
 };
 
+// events, block of code, startups
 control.init = () => {
 	initWorkspaceNav(control.name);
 	document.getElementById("exportWorksheetBtn").addEventListener("click", () => control.exportWorksheet());
@@ -51,7 +63,7 @@ control.init = () => {
 control.updateSubtitle = () => {
 	const subtitle = document.querySelector(`#${control.name} .coa-subtitle`);
 	if (subtitle) {
-		subtitle.textContent = `${getBusinessName() || 'Business'} · For the month ended Jan 31, 2026`;
+		subtitle.textContent = getBusinessName() || 'Business';
 	}
 };
 
@@ -71,45 +83,69 @@ control.buildWorksheetRows = (journalLines, adjustmentLines) => {
 	const adjustmentAccounts = groupAccountLines(adjustmentLines);
 	const combined = new Map();
 
-	const addAccount = (account, source) => {
+	const ensureAccount = (account) => {
 		if (!combined.has(account.accountCode)) {
 			combined.set(account.accountCode, {
 				accountCode: account.accountCode,
 				accountName: account.accountName,
 				accountType: account.accountType,
 				normalBalance: account.normalBalance,
-				ujbt: { debit: 0, credit: 0 },
-				adjustment: { debit: 0, credit: 0 }
+				ujDr: 0,
+				ujCr: 0,
+				adjDr: 0,
+				adjCr: 0
 			});
 		}
-
-		const row = combined.get(account.accountCode);
-		const balance = balanceBySide(account);
-		row[source] = {
-			debit: balance >= 0 ? balance : 0,
-			credit: balance < 0 ? -balance : 0
-		};
+		return combined.get(account.accountCode);
 	};
 
-	for (const account of journalAccounts) addAccount(account, 'ujbt');
-	for (const account of adjustmentAccounts) addAccount(account, 'adjustment');
+	for (const account of journalAccounts) {
+		const row = ensureAccount(account);
+		const balance = account.debit - account.credit;
+		row.ujDr = balance > 0 ? balance : 0;
+		row.ujCr = balance < 0 ? -balance : 0;
+	}
 
-	control.rows = Array.from(combined.values()).map((row) => {
-		const ajtbDebit = row.ujbt.debit + row.adjustment.debit;
-		const ajtbCredit = row.ujbt.credit + row.adjustment.credit;
-		const adjustedBalance = ajtbDebit - ajtbCredit;
+	for (const account of adjustmentAccounts) {
+		const row = ensureAccount(account);
+		row.adjDr = account.debit;
+		row.adjCr = account.credit;
+	}
+
+	control.rows = Array.from(combined.values()).sort((a, b) => a.accountCode.localeCompare(b.accountCode)).map((row) => {
+		const adjustedBalance = (row.ujDr - row.ujCr) + (row.adjDr - row.adjCr);
+		const ajDr = adjustedBalance > 0 ? adjustedBalance : 0;
+		const ajCr = adjustedBalance < 0 ? -adjustedBalance : 0;
 		const isIncomeStatementAccount = ['Income', 'Expenses'].includes(row.accountType);
-		const statementAmount = Math.abs(adjustedBalance);
-		const suffix = row.normalBalance === 'Debit' ? 'Dr' : 'Cr';
 
 		return {
 			...row,
-			ajtbDebit,
-			ajtbCredit,
-			incomeStatementAmount: isIncomeStatementAccount && statementAmount > 0 ? `${formatAmount(statementAmount)} ${suffix}` : "",
-			balanceSheetAmount: !isIncomeStatementAccount && statementAmount > 0 ? `${formatAmount(statementAmount)} ${suffix}` : ""
+			ajDr,
+			ajCr,
+			isDr: isIncomeStatementAccount ? ajDr : 0,
+			isCr: isIncomeStatementAccount ? ajCr : 0,
+			bsDr: isIncomeStatementAccount ? 0 : ajDr,
+			bsCr: isIncomeStatementAccount ? 0 : ajCr
 		};
 	});
+};
+
+control.getTotals = () => {
+	const totals = {
+		ujDr: 0, ujCr: 0,
+		adjDr: 0, adjCr: 0,
+		ajDr: 0, ajCr: 0,
+		isDr: 0, isCr: 0,
+		bsDr: 0, bsCr: 0
+	};
+
+	for (const row of control.rows) {
+		for (const key of Object.keys(totals)) {
+			totals[key] += row[key];
+		}
+	}
+
+	return totals;
 };
 
 control.renderWorksheet = () => {
@@ -120,81 +156,100 @@ control.renderWorksheet = () => {
 	if (control.rows.length === 0) {
 		const tr = document.createElement('tr');
 		const empty_ = document.createElement('td');
-		empty_.colSpan = 9;
+		empty_.colSpan = 11;
 		empty_.textContent = "No posted journal or adjusting entries yet.";
 		tr.appendChild(empty_);
 		tableBody.appendChild(tr);
 		return;
 	}
 
-	const totals = {
-		ujbtDebit: 0,
-		ujbtCredit: 0,
-		adjustmentDebit: 0,
-		adjustmentCredit: 0,
-		ajtbDebit: 0,
-		ajtbCredit: 0,
-		incomeStatement: 0,
-		balanceSheet: 0
-	};
+	const amountCell = (value) => value > 0 ? formatAmount(value) : '';
 
 	for (const row of control.rows) {
 		const tr = document.createElement('tr');
-		const cells = [
-			{ text: `${row.accountCode} · ${row.accountName}`, className: 'col-title' },
-			{ text: row.ujbt.debit > 0 ? formatAmount(row.ujbt.debit) : "" },
-			{ text: row.ujbt.credit > 0 ? formatAmount(row.ujbt.credit) : "" },
-			{ text: row.adjustment.debit > 0 ? formatAmount(row.adjustment.debit) : "" },
-			{ text: row.adjustment.credit > 0 ? formatAmount(row.adjustment.credit) : "" },
-			{ text: row.ajtbDebit > 0 ? formatAmount(row.ajtbDebit) : "" },
-			{ text: row.ajtbCredit > 0 ? formatAmount(row.ajtbCredit) : "" },
-			{ text: row.incomeStatementAmount },
-			{ text: row.balanceSheetAmount }
+		const values = [
+			`${row.accountCode} · ${row.accountName}`,
+			amountCell(row.ujDr), amountCell(row.ujCr),
+			amountCell(row.adjDr), amountCell(row.adjCr),
+			amountCell(row.ajDr), amountCell(row.ajCr),
+			amountCell(row.isDr), amountCell(row.isCr),
+			amountCell(row.bsDr), amountCell(row.bsCr)
 		];
 
-		totals.ujbtDebit += row.ujbt.debit;
-		totals.ujbtCredit += row.ujbt.credit;
-		totals.adjustmentDebit += row.adjustment.debit;
-		totals.adjustmentCredit += row.adjustment.credit;
-		totals.ajtbDebit += row.ajtbDebit;
-		totals.ajtbCredit += row.ajtbCredit;
-		if (row.incomeStatementAmount) totals.incomeStatement += Math.abs(row.ajtbDebit - row.ajtbCredit);
-		if (row.balanceSheetAmount) totals.balanceSheet += Math.abs(row.ajtbDebit - row.ajtbCredit);
-
-		cells.forEach((cellConfig, index) => {
+		values.forEach((value, index) => {
 			const td = document.createElement('td');
-			if (cellConfig.className) td.className = cellConfig.className;
-			if (index > 0) td.className = `${td.className} text-right mono-nums`.trim();
-			td.textContent = cellConfig.text;
+			td.textContent = value;
+			if (index === 0) td.className = 'col-title worksheet-account-col';
+			else td.className = 'text-right mono-nums';
 			tr.appendChild(td);
 		});
 
 		tableBody.appendChild(tr);
 	}
 
-	const totalRow = document.createElement('tr');
-	totalRow.className = 'total-row';
-	const totalValues = [
-		'Total',
-		formatAmount(totals.ujbtDebit),
-		formatAmount(totals.ujbtCredit),
-		formatAmount(totals.adjustmentDebit),
-		formatAmount(totals.adjustmentCredit),
-		formatAmount(totals.ajtbDebit),
-		formatAmount(totals.ajtbCredit),
-		formatAmount(totals.incomeStatement),
-		formatAmount(totals.balanceSheet)
-	];
+	const totals = control.getTotals();
+	const netIncome = totals.isCr - totals.isDr;
+	const bsDrTotal = totals.bsDr + (netIncome > 0 ? netIncome : 0);
+	const bsCrTotal = totals.bsCr + (netIncome < 0 ? -netIncome : 0);
+	const isDrTotal = totals.isDr + (netIncome > 0 ? netIncome : 0);
+	const isCrTotal = totals.isCr + (netIncome < 0 ? -netIncome : 0);
 
+	const totalRow = document.createElement('tr');
+	totalRow.className = 'total-row worksheet-total-row';
+	const totalValues = [
+		'Totals',
+		formatAmount(totals.ujDr), formatAmount(totals.ujCr),
+		formatAmount(totals.adjDr), formatAmount(totals.adjCr),
+		formatAmount(totals.ajDr), formatAmount(totals.ajCr),
+		formatAmount(totals.isDr), formatAmount(totals.isCr),
+		formatAmount(totals.bsDr), formatAmount(totals.bsCr)
+	];
 	totalValues.forEach((value, index) => {
 		const td = document.createElement('td');
-		if (index === 0) td.className = 'col-title';
-		else td.className = 'text-right mono-nums';
 		td.textContent = value;
+		td.className = index === 0 ? 'col-title worksheet-account-col' : 'text-right mono-nums';
 		totalRow.appendChild(td);
 	});
-
 	tableBody.appendChild(totalRow);
+
+	const netIncomeRow = document.createElement('tr');
+	netIncomeRow.className = 'worksheet-net-income-row';
+	const netIncomeLabel = netIncome >= 0 ? 'Net Income' : 'Net Loss';
+	const netIncomeValues = [
+		netIncomeLabel,
+		'', '',
+		'', '',
+		'', '',
+		netIncome > 0 ? formatAmount(netIncome) : '',
+		netIncome < 0 ? formatAmount(-netIncome) : '',
+		netIncome < 0 ? formatAmount(-netIncome) : '',
+		netIncome > 0 ? formatAmount(netIncome) : ''
+	];
+	netIncomeValues.forEach((value, index) => {
+		const td = document.createElement('td');
+		td.textContent = value;
+		td.className = index === 0 ? 'col-title worksheet-account-col' : 'text-right mono-nums';
+		netIncomeRow.appendChild(td);
+	});
+	tableBody.appendChild(netIncomeRow);
+
+	const grandTotalRow = document.createElement('tr');
+	grandTotalRow.className = 'total-row worksheet-grand-total-row';
+	const grandTotalValues = [
+		'Totals',
+		'', '',
+		'', '',
+		'', '',
+		formatAmount(isDrTotal), formatAmount(isCrTotal),
+		formatAmount(bsDrTotal), formatAmount(bsCrTotal)
+	];
+	grandTotalValues.forEach((value, index) => {
+		const td = document.createElement('td');
+		td.textContent = value;
+		td.className = index === 0 ? 'col-title worksheet-account-col' : 'text-right mono-nums';
+		grandTotalRow.appendChild(td);
+	});
+	tableBody.appendChild(grandTotalRow);
 };
 
 control.exportWorksheet = () => {
@@ -203,25 +258,39 @@ control.exportWorksheet = () => {
 		return;
 	}
 
-	const rows = [[
-		'Account code', 'Account title', 'UJBT Dr', 'UJBT Cr', 'Adj Dr', 'Adj Cr',
-		'AJTB Dr', 'AJTB Cr', 'IS Dr/Cr', 'BS Dr/Cr'
-	]];
+	const totals = control.getTotals();
+	const netIncome = totals.isCr - totals.isDr;
+	const bsDrTotal = totals.bsDr + (netIncome > 0 ? netIncome : 0);
+	const bsCrTotal = totals.bsCr + (netIncome < 0 ? -netIncome : 0);
+	const isDrTotal = totals.isDr + (netIncome > 0 ? netIncome : 0);
+	const isCrTotal = totals.isCr + (netIncome < 0 ? -netIncome : 0);
+	const netIncomeLabel = netIncome >= 0 ? 'Net Income' : 'Net Loss';
 
+	const headers = [
+		'Account Code', 'Account Title',
+		'UJTB Dr', 'UJTB Cr',
+		'Adj Dr', 'Adj Cr',
+		'AJTB Dr', 'AJTB Cr',
+		'IS Dr', 'IS Cr',
+		'BS Dr', 'BS Cr'
+	];
+
+	const rows = [headers];
 	for (const row of control.rows) {
 		rows.push([
 			row.accountCode,
 			row.accountName,
-			(row.ujbt.debit / 100).toFixed(2),
-			(row.ujbt.credit / 100).toFixed(2),
-			(row.adjustment.debit / 100).toFixed(2),
-			(row.adjustment.credit / 100).toFixed(2),
-			(row.ajtbDebit / 100).toFixed(2),
-			(row.ajtbCredit / 100).toFixed(2),
-			row.incomeStatementAmount.replace(/,/g, ''),
-			row.balanceSheetAmount.replace(/,/g, '')
+			row.ujDr / 100, row.ujCr / 100,
+			row.adjDr / 100, row.adjCr / 100,
+			row.ajDr / 100, row.ajCr / 100,
+			row.isDr / 100, row.isCr / 100,
+			row.bsDr / 100, row.bsCr / 100
 		]);
 	}
+
+	rows.push(['', 'Totals', totals.ujDr / 100, totals.ujCr / 100, totals.adjDr / 100, totals.adjCr / 100, totals.ajDr / 100, totals.ajCr / 100, totals.isDr / 100, totals.isCr / 100, totals.bsDr / 100, totals.bsCr / 100]);
+	rows.push(['', netIncomeLabel, '', '', '', '', '', '', netIncome > 0 ? netIncome / 100 : '', netIncome < 0 ? -netIncome / 100 : '', netIncome < 0 ? -netIncome / 100 : '', netIncome > 0 ? netIncome / 100 : '']);
+	rows.push(['', 'Totals', '', '', '', '', '', '', isDrTotal / 100, isCrTotal / 100, bsDrTotal / 100, bsCrTotal / 100]);
 
 	const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
 	const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
