@@ -14,7 +14,7 @@ control.render = () => {
 			<div class="coa-header">
 				<div>
 					<h2>Balance Sheet</h2>
-					<p class="coa-subtitle">Juan’s Bakery · As of Jan 31, 2026</p>
+					<p class="coa-subtitle">${getBusinessName() || 'Business'}</p>
 				</div>
 				<div class="coa-actions">
 					<button type="button" class="coa-secondary-btn" id="printBalanceSheetBtn">Export PDF</button>
@@ -44,7 +44,7 @@ control.init = () => {
 control.updateSubtitle = () => {
 	const subtitle = document.querySelector(`#${control.name} .coa-subtitle`);
 	if (subtitle) {
-		subtitle.textContent = `${getBusinessName() || 'Business'} · As of Jan 31, 2026`;
+		subtitle.textContent = getBusinessName() || 'Business';
 	}
 };
 
@@ -69,14 +69,14 @@ control.renderBalanceSheet = () => {
 	const assets = accounts.filter(account => account.accountType === 'Asset');
 	const liabilities = accounts.filter(account => account.accountType === 'Liability');
 	const ownerEquity = accounts.filter(account => account.accountType === 'Owners Equity');
-	const revenues = accounts.filter(account => account.accountType === 'Income');
+	const incomeAccounts = accounts.filter(account => account.accountType === 'Income');
 	const expenses = accounts.filter(account => account.accountType === 'Expenses');
 
-	const netIncome = revenues.reduce((total, account) => total + account.balance, 0) -
+	const netIncome = incomeAccounts.reduce((total, account) => total + account.balance, 0) -
 		expenses.reduce((total, account) => total + account.balance, 0);
 	const totalAssets = assets.reduce((total, account) => total + account.balance, 0);
 	const totalLiabilities = liabilities.reduce((total, account) => total + account.balance, 0);
-	const totalEquity = ownerEquity.reduce((total, account) => total + account.balance, 0) + netIncome;
+	const totalOwnerEquity = ownerEquity.reduce((total, account) => total + account.balance, 0) + netIncome;
 
 	const addSection = (label) => {
 		const tr = document.createElement('tr');
@@ -111,13 +111,15 @@ control.renderBalanceSheet = () => {
 	for (const account of liabilities) {
 		addRow(account.accountName, account.balance);
 	}
+	addRow('Total Liabilities', totalLiabilities);
 
-	addSection('Owner’s Equity');
+	addSection("Owner's Equity");
 	for (const account of ownerEquity) {
 		addRow(account.accountName, account.balance);
 	}
-	addRow('Net income', netIncome);
-	addRow('Total Liabilities & Owner’s Equity', totalLiabilities + totalEquity, 'total-row');
+	addRow(netIncome >= 0 ? 'Net Income' : 'Net Loss', Math.abs(netIncome));
+	addRow("Total Owner's Equity", totalOwnerEquity);
+	addRow("Total Liabilities & Owner's Equity", totalLiabilities + totalOwnerEquity, 'total-row');
 };
 
 export default control;

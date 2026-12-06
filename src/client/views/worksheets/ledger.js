@@ -278,7 +278,7 @@ control.renderTAccounts = (accounts, report) => {
 		debitColumn.appendChild(debitHeading);
 		creditColumn.appendChild(creditHeading);
 
-		const addEntry = (column, line, amount) => {
+		const addEntry = (column, line, amount, side) => {
 			const entry = document.createElement('div');
 			const date_ = document.createElement('span');
 			const description_ = document.createElement('span');
@@ -293,13 +293,17 @@ control.renderTAccounts = (accounts, report) => {
 			description_.textContent = line.Description;
 			amount_.textContent = formatAmount(amount);
 
-			entry.append(date_, description_, amount_);
+			if (side === 'credit') {
+				entry.append(amount_, description_, date_);
+			} else {
+				entry.append(date_, description_, amount_);
+			}
 			column.appendChild(entry);
 		};
 
 		for (const line of account.lines) {
-			if (line.Debit > 0) addEntry(debitColumn, line, line.Debit);
-			if (line.Credit > 0) addEntry(creditColumn, line, line.Credit);
+			if (line.Debit > 0) addEntry(debitColumn, line, line.Debit, 'debit');
+			if (line.Credit > 0) addEntry(creditColumn, line, line.Credit, 'credit');
 		}
 
 		const ending = document.createElement('div');

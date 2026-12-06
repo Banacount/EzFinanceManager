@@ -105,7 +105,7 @@ that are duplicated.
 
 
 Cycle 2:
-- AJE, balance sheet, closing entries, pcbt, and worksheet is wip
+- (partial)AJE, balance sheet, closing entries, pcbt, and worksheet is wip
 
 - (done)Income statement is still in wip. Remeber to switch revenue to income
 

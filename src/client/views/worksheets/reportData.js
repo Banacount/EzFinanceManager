@@ -167,7 +167,7 @@ export function buildClosingEntries(accounts) {
 	if (netIncome !== 0 && capitalAccount) {
 		entries.push({
 			date,
-			step: 'Close Net Income',
+			step: netIncome > 0 ? 'Close Net Income' : 'Close Net Loss',
 			lines: netIncome > 0 ? [
 				{ accountName: 'Income summary', debit: netIncome, credit: 0 },
 				{ accountName: capitalAccount.accountName, debit: 0, credit: netIncome }

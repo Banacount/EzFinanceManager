@@ -505,10 +505,12 @@
 
 .workspace-container .content #ledgerReport .t-account-heading {
 	margin-bottom: 0.5rem;
+	padding-bottom: 0.5rem;
 	font-size: 0.8rem;
 	font-weight: 600;
 	color: var(--fg-color-2);
-	text-align: right;
+	text-align: center;
+	border-bottom: 1px solid var(--border-color-2);
 }
 
 .workspace-container .content #ledgerReport .t-account-entry {
@@ -520,14 +522,26 @@
 	font-size: 0.85rem;
 }
 
+.workspace-container .content #ledgerReport .t-account-column.credit .t-account-entry {
+	grid-template-columns: auto 1fr 5.5rem;
+}
+
 .workspace-container .content #ledgerReport .t-account-date {
 	font-size: 0.75rem;
 	color: var(--fg-color-3);
 }
 
+.workspace-container .content #ledgerReport .t-account-column.credit .t-account-date {
+	text-align: right;
+}
+
 .workspace-container .content #ledgerReport .t-account-description {
 	color: var(--text-dark);
 	overflow-wrap: anywhere;
+}
+
+.workspace-container .content #ledgerReport .t-account-column.credit .t-account-description {
+	text-align: right;
 }
 
 .workspace-container .content #ledgerReport .t-account-amount {

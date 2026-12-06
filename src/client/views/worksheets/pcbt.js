@@ -14,7 +14,7 @@ control.render = () => {
 			<div class="coa-header">
 				<div>
 					<h2>Post-Closing Trial Balance (PCBT)</h2>
-					<p class="coa-subtitle">Juan’s Bakery · As of Jan 31, 2026</p>
+					<p class="coa-subtitle">${getBusinessName() || 'Business'}</p>
 				</div>
 				<div class="coa-actions">
 					<button type="button" class="coa-secondary-btn" id="printPcbtBtn">Print PCBT</button>
@@ -46,7 +46,7 @@ control.init = () => {
 control.updateSubtitle = () => {
 	const subtitle = document.querySelector(`#${control.name} .coa-subtitle`);
 	if (subtitle) {
-		subtitle.textContent = `${getBusinessName() || 'Business'} · As of Jan 31, 2026`;
+		subtitle.textContent = getBusinessName() || 'Business';
 	}
 };
 
@@ -97,7 +97,17 @@ control.renderPostClosingTrialBalance = () => {
 		credit_.className = 'text-right mono-nums';
 
 		no_.textContent = account.accountCode;
-		title_.textContent = account.accountName;
+		const expectedNormal = ['Asset', 'Expenses'].includes(account.accountType) ? 'Debit' : 'Credit';
+		const isContra = account.normalBalance !== expectedNormal;
+		const nameSpan = document.createElement('span');
+		nameSpan.textContent = account.accountName;
+		title_.appendChild(nameSpan);
+		if (isContra) {
+			const contraTag = document.createElement('span');
+			contraTag.className = 'contra-tag';
+			contraTag.textContent = 'contra';
+			title_.appendChild(contraTag);
+		}
 		debit_.textContent = debitBalance > 0 ? formatAmount(debitBalance) : "";
 		credit_.textContent = creditBalance > 0 ? formatAmount(creditBalance) : "";
 

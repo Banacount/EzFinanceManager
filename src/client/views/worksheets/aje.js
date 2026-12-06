@@ -22,7 +22,7 @@ control.render = () => {
 			<div class="coa-header">
 				<div>
 					<h2>Adjusting Journal Entries (AJE)</h2>
-					<p class="coa-subtitle">Period-end adjustments · As of Jan 31, 2026</p>
+					<p class="coa-subtitle">${getBusinessName() || 'Business'}</p>
 				</div>
 				<div class="coa-actions">
 					<input type="search" id="searchAdjustmentsInput" placeholder="Search adjusting entry">
@@ -42,6 +42,7 @@ control.render = () => {
 					<thead>
 						<tr>
 							<th class="col-no">Date</th>
+							<th>Ref. no.</th>
 							<th class="col-title">Particulars</th>
 							<th>Type</th>
 							<th class="text-right">Debit</th>
@@ -174,7 +175,7 @@ control.init = () => {
 control.updateSubtitle = () => {
 	const subtitle = document.querySelector(`#${control.name} .coa-subtitle`);
 	if (subtitle) {
-		subtitle.textContent = `${getBusinessName() || 'Business'} · Period-end adjustments`;
+		subtitle.textContent = getBusinessName() || 'Business';
 	}
 };
 
@@ -253,14 +254,14 @@ control.renderAdjustmentRows = (entries) => {
 		const matchesSearch = !control.activeSearch ||
 			entry.AdjustmentDate.toLowerCase().includes(control.activeSearch) ||
 			entry.Description.toLowerCase().includes(control.activeSearch) ||
-			entry.ReferenceNo.toLowerCase().includes(control.activeSearch);
+			String(entry.ReferenceNo || '').toLowerCase().includes(control.activeSearch);
 		return matchesFilter && matchesSearch;
 	});
 
 	if (displayedEntries.length === 0) {
 		const tr = document.createElement('tr');
 		const empty_ = document.createElement('td');
-		empty_.colSpan = 5;
+		empty_.colSpan = 6;
 		empty_.textContent = entries.length > 0 ? "No adjustments match the current filters." : "No adjusting entries yet.";
 		tr.appendChild(empty_);
 		tableBody.appendChild(tr);
@@ -271,24 +272,27 @@ control.renderAdjustmentRows = (entries) => {
 		entry.lines.forEach((line, index) => {
 			const tr = document.createElement('tr');
 			const date_ = document.createElement('td');
+			const ref_ = document.createElement('td');
 			const particulars_ = document.createElement('td');
 			const type_ = document.createElement('td');
 			const debit_ = document.createElement('td');
 			const credit_ = document.createElement('td');
 
 			date_.className = 'col-no mono-nums';
+			ref_.className = 'mono-nums';
 			particulars_.className = 'col-title';
 			if (index > 0) particulars_.classList.add('indent-credit');
-			type_.textContent = index === 0 ? entry.AdjustmentType : "";
 			debit_.className = 'text-right mono-nums';
 			credit_.className = 'text-right mono-nums';
 
 			date_.textContent = index === 0 ? formatDate(entry.AdjustmentDate) : "";
+			ref_.textContent = index === 0 ? entry.ReferenceNo : "";
 			particulars_.textContent = line.AccountName;
+			type_.textContent = index === 0 ? entry.AdjustmentType : "";
 			debit_.textContent = line.Debit > 0 ? formatAmount(line.Debit) : "";
 			credit_.textContent = line.Credit > 0 ? formatAmount(line.Credit) : "";
 
-			tr.append(date_, particulars_, type_, debit_, credit_);
+			tr.append(date_, ref_, particulars_, type_, debit_, credit_);
 			tableBody.appendChild(tr);
 		});
 
@@ -296,7 +300,7 @@ control.renderAdjustmentRows = (entries) => {
 		const noteSpacer = document.createElement('td');
 		const note = document.createElement('td');
 		noteRow.className = 'entry-note';
-		note.colSpan = 4;
+		note.colSpan = 5;
 		note.textContent = entry.Description;
 		noteRow.append(noteSpacer, note);
 		tableBody.appendChild(noteRow);

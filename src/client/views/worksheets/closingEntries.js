@@ -1,6 +1,6 @@
 import { getBusinessName } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { buildClosingEntries, fetchAdjustedLines, formatAmount, groupAccountLines } from './reportData.js';
+import { buildClosingEntries, fetchAdjustedLines, formatAmount, formatDate, groupAccountLines, printReport } from './reportData.js';
 
 const control = {};
 
@@ -14,9 +14,10 @@ control.render = () => {
 			<div class="coa-header">
 				<div>
 					<h2>Closing Entries</h2>
-					<p class="coa-subtitle">Juan’s Bakery · Period end Jan 31, 2026</p>
+					<p class="coa-subtitle">${getBusinessName() || 'Business'}</p>
 				</div>
 				<div class="coa-actions">
+					<button type="button" class="coa-secondary-btn" id="printClosingEntriesBtn">Export PDF</button>
 					<button type="button" class="coa-primary-btn" id="generateClosingBtn">Generate closing +</button>
 				</div>
 			</div>
@@ -42,12 +43,13 @@ control.render = () => {
 control.init = () => {
 	initWorkspaceNav(control.name);
 	document.getElementById("generateClosingBtn").addEventListener("click", () => control.fetchClosingEntries());
+	document.getElementById("printClosingEntriesBtn").addEventListener("click", () => printReport());
 };
 
 control.updateSubtitle = () => {
 	const subtitle = document.querySelector(`#${control.name} .coa-subtitle`);
 	if (subtitle) {
-		subtitle.textContent = `${getBusinessName() || 'Business'} · Period end Jan 31, 2026`;
+		subtitle.textContent = getBusinessName() || 'Business';
 	}
 };
 
@@ -89,7 +91,7 @@ control.renderClosingEntries = () => {
 			debit_.className = 'text-right mono-nums';
 			credit_.className = 'text-right mono-nums';
 
-			date_.textContent = index === 0 ? entry.date : "";
+			date_.textContent = index === 0 ? formatDate(entry.date) : "";
 			particulars_.textContent = line.accountName;
 			step_.textContent = index === 0 ? entry.step : "";
 			debit_.textContent = line.debit > 0 ? formatAmount(line.debit) : "";

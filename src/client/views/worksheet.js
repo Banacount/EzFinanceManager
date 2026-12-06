@@ -1,6 +1,6 @@
 import { getBusinessName } from '../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from './workspaceHeader.js';
-import { fetchPostedAdjustmentLines, fetchPostedJournalLines, formatAmount, groupAccountLines } from './worksheets/reportData.js';
+import { fetchPostedAdjustmentLines, fetchPostedJournalLines, formatAmount, groupAccountLines, printReport } from './worksheets/reportData.js';
 
 const control = {};
 
@@ -19,6 +19,7 @@ control.render = () => {
 					<p class="coa-subtitle">${getBusinessName() || "Business"}</p>
 				</div>
 				<div class="coa-actions">
+					<button type="button" class="coa-secondary-btn" id="printWorksheetBtn">Print Worksheet</button>
 					<button type="button" class="coa-secondary-btn" id="exportWorksheetBtn">Export CSV</button>
 				</div>
 			</div>
@@ -58,6 +59,7 @@ control.render = () => {
 control.init = () => {
 	initWorkspaceNav(control.name);
 	document.getElementById("exportWorksheetBtn").addEventListener("click", () => control.exportWorksheet());
+	document.getElementById("printWorksheetBtn").addEventListener("click", () => printReport());
 };
 
 control.updateSubtitle = () => {

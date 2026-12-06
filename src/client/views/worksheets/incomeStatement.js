@@ -14,7 +14,7 @@ control.render = () => {
 			<div class="coa-header">
 				<div>
 					<h2>Income Statement</h2>
-					<p class="coa-subtitle">Juan’s Bakery · For the month ended Jan 31, 2026</p>
+					<p class="coa-subtitle">${getBusinessName() || 'Business'}</p>
 				</div>
 				<div class="coa-actions">
 					<button type="button" class="coa-secondary-btn" id="printIncomeStatementBtn">Export PDF</button>
@@ -44,7 +44,7 @@ control.init = () => {
 control.updateSubtitle = () => {
 	const subtitle = document.querySelector(`#${control.name} .coa-subtitle`);
 	if (subtitle) {
-		subtitle.textContent = `${getBusinessName() || 'Business'} · For the month ended Jan 31, 2026`;
+		subtitle.textContent = getBusinessName() || 'Business';
 	}
 };
 
@@ -65,7 +65,7 @@ control.renderIncomeStatement = () => {
 		...account,
 		balance: signedBalance(account)
 	}));
-	const revenues = accounts.filter(account => account.accountType === 'Income');
+	const incomeAccounts = accounts.filter(account => account.accountType === 'Income');
 	const expenses = accounts.filter(account => account.accountType === 'Expenses');
 
 	const addSection = (label) => {
@@ -91,20 +91,23 @@ control.renderIncomeStatement = () => {
 		tableBody.appendChild(tr);
 	};
 
-	const totalIncome = revenues.reduce((total, account) => total + account.balance, 0);
+	const totalIncome = incomeAccounts.reduce((total, account) => total + account.balance, 0);
 	const totalExpenses = expenses.reduce((total, account) => total + account.balance, 0);
+	const netIncome = totalIncome - totalExpenses;
 
 	addSection('Income');
-	for (const account of revenues) {
+	for (const account of incomeAccounts) {
 		addRow(account.accountName, account.balance);
 	}
+	addRow('Total income', totalIncome);
 
 	addSection('Expenses');
 	for (const account of expenses) {
 		addRow(account.accountName, account.balance);
 	}
 	addRow('Total expenses', totalExpenses);
-	addRow('Net Income', totalIncome - totalExpenses, 'total-row');
+
+	addRow(netIncome >= 0 ? 'Net Income' : 'Net Loss', Math.abs(netIncome), 'total-row');
 };
 
 export default control;
