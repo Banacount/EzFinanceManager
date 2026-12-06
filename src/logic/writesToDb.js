@@ -1,5 +1,5 @@
 import db_pkg from '../data/database.cjs';
-import { TransactionPayloadSchema, AdjustmentPayloadSchema, JournalEntryVoidSchema, BusinessSchema, AccountEditSchema, BusinessDeleteSchema, AccountAddSchema, AccountsDeleteSchema } from './schemas.js';
+import { TransactionPayloadSchema, AdjustmentPayloadSchema, JournalEntryVoidSchema, JournalEntryDeleteSchema, BusinessSchema, AccountEditSchema, BusinessDeleteSchema, AccountAddSchema, AccountsDeleteSchema } from './schemas.js';
 
 const { db } = db_pkg;
 
@@ -121,6 +121,52 @@ export function voidJournalEntry(payload) {
   try {
     const voidedEntryID = voidEntryTx();
     return { success: true, entryID: voidedEntryID, message: "Journal entry voided successfully." };
+  } catch (error) {
+    throw error;
+  }
+}
+
+/**
+ * Permanently deletes a journal entry and its lines.
+ */
+export function deleteJournalEntry(payload) {
+  const validation = JournalEntryDeleteSchema.safeParse(payload);
+  if (!validation.success) {
+    throw new Error(`Validation failed: ${validation.error.issues.map(i => i.message).join(', ')}`);
+  }
+
+  const { businessID, entryID, deletedBy } = validation.data;
+
+  const deleteEntryTx = db.transaction(() => {
+    const existingEntry = db.prepare(`
+      SELECT * FROM JournalEntries WHERE EntryID = ? AND BusinessID = ?
+    `).get(entryID, businessID);
+
+    if (!existingEntry) {
+      throw new Error("Journal entry not found for this business.");
+    }
+
+    db.prepare(`
+      DELETE FROM JournalEntries
+      WHERE EntryID = ? AND BusinessID = ?
+    `).run(entryID, businessID);
+
+    const stmtAudit = db.prepare(`
+      INSERT INTO AuditTrail (TableName, RecordID, Action, OldValue, NewValue, ActionDate, UserName)
+      VALUES ('JournalEntries', ?, 'DELETE', ?, NULL, datetime('now'), ?)
+    `);
+    stmtAudit.run(
+      entryID,
+      JSON.stringify({ referenceNo: existingEntry.ReferenceNo, description: existingEntry.Description, status: existingEntry.Status }),
+      deletedBy
+    );
+
+    return entryID;
+  });
+
+  try {
+    const deletedEntryID = deleteEntryTx();
+    return { success: true, entryID: deletedEntryID, message: "Journal entry deleted successfully." };
   } catch (error) {
     throw error;
   }

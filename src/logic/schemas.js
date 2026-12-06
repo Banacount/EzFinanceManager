@@ -40,6 +40,12 @@ export const JournalEntryVoidSchema = z.object({
   voidedBy: z.string().trim().min(1, "Voider username is required").default('System')
 });
 
+export const JournalEntryDeleteSchema = z.object({
+  businessID: z.number().int().positive("Invalid Business ID"),
+  entryID: z.number().int().positive("Invalid Entry ID"),
+  deletedBy: z.string().trim().min(1, "Deleter username is required").default('System')
+});
+
 export const BusinessSchema = z.object({
   businessName: z.string().trim().min(1, "Business name is required"),
   ownerName: z.string().trim().min(1, "Owner name is required"),

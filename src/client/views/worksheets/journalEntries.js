@@ -16,6 +16,7 @@ control.modalAccounts = [];
 control.lineUndoStack = [];
 control.lineRedoStack = [];
 control.voidingEntryID = null;
+control.deletingEntryID = null;
 
 const toCentavos = (value) => Math.round(Number(value || 0) * 100);
 
@@ -168,6 +169,25 @@ control.render = () => {
 					</div>
 				</div>
 			</div>
+
+			<div class="coa-edit-modal coa-delete-modal je-void-modal" id="journalDeleteModal">
+				<div class="coa-edit-modal-backdrop" id="journalDeleteBackdrop"></div>
+				<div class="coa-edit-modal-panel" role="dialog" aria-modal="true" aria-labelledby="journalDeleteTitle">
+					<div class="coa-edit-modal-header">
+						<h3 id="journalDeleteTitle">Delete journal entry</h3>
+						<button type="button" class="coa-edit-modal-close" id="journalDeleteCloseBtn">&times;</button>
+					</div>
+
+					<div class="coa-edit-modal-body">
+						<p id="journalDeleteMessage">Are you sure you want to delete this journal entry?</p>
+					</div>
+
+					<div class="coa-edit-modal-footer">
+						<button type="button" class="coa-edit-modal-secondary-btn" id="journalDeleteCancelBtn">Cancel</button>
+						<button type="button" class="coa-edit-modal-primary-btn je-delete-confirm-btn" id="journalDeleteConfirmBtn">Delete entry</button>
+					</div>
+				</div>
+			</div>
 		`,
 	);
 };
@@ -179,6 +199,8 @@ control.init = () => {
 	const saveBtn = document.getElementById("journalEntrySaveBtn");
 	const voidModal = document.getElementById("journalVoidModal");
 	const voidConfirmBtn = document.getElementById("journalVoidConfirmBtn");
+	const deleteModal = document.getElementById("journalDeleteModal");
+	const deleteConfirmBtn = document.getElementById("journalDeleteConfirmBtn");
 
 	const closeEntryModal = () => {
 		entryModal.classList.remove("is-active");
@@ -186,6 +208,10 @@ control.init = () => {
 
 	const closeVoidModal = () => {
 		voidModal.classList.remove("is-active");
+	};
+
+	const closeDeleteModal = () => {
+		deleteModal.classList.remove("is-active");
 	};
 
 	document.getElementById("journalEntryCloseBtn").addEventListener("click", closeEntryModal);
@@ -235,6 +261,34 @@ control.init = () => {
 			console.log("Client error: ", err);
 		} finally {
 			voidConfirmBtn.disabled = false;
+		}
+	});
+
+	document.getElementById("journalDeleteCloseBtn").addEventListener("click", closeDeleteModal);
+	document.getElementById("journalDeleteCancelBtn").addEventListener("click", closeDeleteModal);
+	document.getElementById("journalDeleteBackdrop").addEventListener("click", closeDeleteModal);
+
+	deleteConfirmBtn.addEventListener("click", async (e) => {
+		const deleteEntry = {
+			BusinessID: getBusinessId(),
+			EntryID: control.deletingEntryID,
+			DeletedBy: getSetting('creatorName')
+		};
+
+		deleteConfirmBtn.disabled = true;
+		try {
+			const contactForDelete = await ipcRenderer.invoke('delete-journal-entry', deleteEntry);
+			if (!contactForDelete.didFail) {
+				alert("Successfully Deleted Journal Entry!");
+				closeDeleteModal();
+				loadWorkspaceData();
+			} else {
+				alert(contactForDelete.message);
+			}
+		} catch (err) {
+			console.log("Client error: ", err);
+		} finally {
+			deleteConfirmBtn.disabled = false;
 		}
 	});
 
@@ -322,6 +376,13 @@ control.openVoidModal = (entry) => {
 	document.getElementById("journalVoidMessage").textContent =
 		`Void ${entry.ReferenceNo} — ${entry.Description}? Voided entries stay in the journal but no longer affect balances.`;
 	document.getElementById("journalVoidModal").classList.add("is-active");
+};
+
+control.openDeleteModal = (entry) => {
+	control.deletingEntryID = entry.EntryID;
+	document.getElementById("journalDeleteMessage").textContent =
+		`Delete ${entry.ReferenceNo} — ${entry.Description}? This will permanently remove the journal entry.`;
+	document.getElementById("journalDeleteModal").classList.add("is-active");
 };
 
 control.addJournalLine = (accounts, lineValues) => {
@@ -446,19 +507,34 @@ control.renderEntryRows = (entries) => {
 
 			if (isVoided) {
 				tr.classList.add('is-voided');
-				if (index === 0) {
+			}
+
+			if (index === 0) {
+				const actionWrap = document.createElement('div');
+				actionWrap.className = 'je-action-buttons';
+
+				if (isVoided) {
 					const badge = document.createElement('span');
 					badge.className = 'je-voided-badge';
 					badge.textContent = 'VOIDED';
-					action_.appendChild(badge);
+					actionWrap.appendChild(badge);
+				} else {
+					const voidButton = document.createElement('button');
+					voidButton.type = 'button';
+					voidButton.className = 'je-void-btn';
+					voidButton.textContent = 'Void';
+					voidButton.addEventListener('click', () => control.openVoidModal(entry));
+					actionWrap.appendChild(voidButton);
 				}
-			} else if (index === 0) {
-				const voidButton = document.createElement('button');
-				voidButton.type = 'button';
-				voidButton.className = 'je-void-btn';
-				voidButton.textContent = 'Void';
-				voidButton.addEventListener('click', () => control.openVoidModal(entry));
-				action_.appendChild(voidButton);
+
+				const deleteButton = document.createElement('button');
+				deleteButton.type = 'button';
+				deleteButton.className = 'je-delete-btn';
+				deleteButton.textContent = 'Delete';
+				deleteButton.addEventListener('click', () => control.openDeleteModal(entry));
+				actionWrap.appendChild(deleteButton);
+
+				action_.appendChild(actionWrap);
 			}
 
 			tr.append(date_, particulars_, ref_, debit_, credit_, action_);

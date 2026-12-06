@@ -889,3 +889,37 @@
 .je-void-btn:hover {
 	background-color: #FEF2F2;
 }
+
+.je-action-buttons {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+
+.je-delete-btn {
+	height: 2rem;
+	padding-left: 0.75rem;
+	padding-right: 0.75rem;
+	background-color: var(--danger-color);
+	border: 1px solid var(--danger-color);
+	border-radius: 0.4rem;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--white);
+}
+
+.je-delete-btn:hover {
+	background-color: var(--danger-hover-color);
+	border-color: var(--danger-hover-color);
+}
+
+.je-delete-confirm-btn {
+	background-color: var(--danger-color) !important;
+	border-color: var(--danger-color) !important;
+}
+
+.je-delete-confirm-btn:hover {
+	background-color: var(--danger-hover-color) !important;
+	border-color: var(--danger-hover-color) !important;
+}

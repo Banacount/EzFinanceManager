@@ -2,7 +2,7 @@ import db_pkg from './src/data/database.cjs';
 import { app, BrowserWindow, dialog, ipcMain } from 'electron/main';
 import path from 'path';
 import fs from 'fs/promises';
-import { createJournalEntry, createAdjustment, voidJournalEntry, createBusiness, editAccount, deleteBusiness, createAccount, deleteAccounts } from './src/logic/writesToDb.js';
+import { createJournalEntry, createAdjustment, voidJournalEntry, deleteJournalEntry, createBusiness, editAccount, deleteBusiness, createAccount, deleteAccounts } from './src/logic/writesToDb.js';
 import { getAllBusiness, getAccounts, getJournalEntries, getPostedJournalLines, getAdjustments, getPostedAdjustmentLines } from './src/logic/readsFromDb.js';
 import { isNumericString } from './src/logic/utilities.js';
 
@@ -269,6 +269,21 @@ ipcMain.handle('void-journal-entry', (event, entry) => {
     };
 
     const result = voidJournalEntry(voidPayload);
+    return { didFail: false, message: result };
+  } catch (error) {
+    return { didFail: true, message: error.message };
+  }
+});
+
+ipcMain.handle('delete-journal-entry', (event, entry) => {
+  try {
+    const deletePayload = {
+      businessID: Number(entry.BusinessID),
+      entryID: Number(entry.EntryID),
+      deletedBy: entry.DeletedBy || 'System'
+    };
+
+    const result = deleteJournalEntry(deletePayload);
     return { didFail: false, message: result };
   } catch (error) {
     return { didFail: true, message: error.message };
