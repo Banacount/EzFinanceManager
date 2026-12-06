@@ -301,14 +301,19 @@ control.renderTAccounts = (accounts, report) => {
 			column.appendChild(entry);
 		};
 
+		let totalEntry = 0;
 		for (const line of account.lines) {
 			if (line.Debit > 0) addEntry(debitColumn, line, line.Debit, 'debit');
 			if (line.Credit > 0) addEntry(creditColumn, line, line.Credit, 'credit');
+			if (line.Credit > 0 || line.Debit > 0) totalEntry++;
 		}
 
 		const ending = document.createElement('div');
 		const endingLabel = document.createElement('span');
 		const endingAmount = document.createElement('span');
+
+		const line = document.createElement('div');
+		line.className = 't-account-ending';
 
 		ending.className = 't-account-ending';
 		endingLabel.className = 't-account-ending-label';
@@ -317,8 +322,17 @@ control.renderTAccounts = (accounts, report) => {
 		endingAmount.textContent = formatAmount(Math.abs(signedBalance(account)));
 		ending.append(endingLabel, endingAmount);
 
-		if (account.normalBalance === 'Debit') debitColumn.appendChild(ending);
-		else creditColumn.appendChild(ending);
+		console.log(totalEntry);
+		if (account.normalBalance === 'Debit') { 
+			debitColumn.appendChild(ending);
+			if (totalEntry > 0) 
+				creditColumn.appendChild(line);
+		}
+		else {
+			creditColumn.appendChild(ending);
+			if (totalEntry > 0) 
+				debitColumn.appendChild(line);
+		}
 
 		body.append(debitColumn, creditColumn);
 		block.append(title, body);
