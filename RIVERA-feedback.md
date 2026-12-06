@@ -102,3 +102,24 @@ that are duplicated.
 
 - (on the next build) Very low priority: Currency denominations are needed in the first debit and
   credit account in a tab.
+
+
+Cycle 2:
+- AJE, balance sheet, closing entries, pcbt, and worksheet is wip
+
+- Income statement is still in wip. Remeber to switch revenue to income
+
+- In worksheet, remember to follow the format of a complete worksheet. I can
+  provide it again when we get to that point.
+
+- qol feature: when you export pdf, file explorer should open where it was
+  saved or mention ----where it is saved in the file explorer. By default, it
+  goes to downloads. [very low priority]
+
+- In journal entries, can we just also have a delete entry feature? [low
+  priority]
+
+- In general  ledger t account view,  switch the credit and date/description
+  placement. Put a line under it so its more consistent and easier to read.
+  Refer to the given pictures I have on how t account balances work. [Medium
+  priority]
