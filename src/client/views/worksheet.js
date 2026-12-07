@@ -254,7 +254,7 @@ control.renderWorksheet = () => {
 	tableBody.appendChild(grandTotalRow);
 };
 
-control.exportWorksheet = () => {
+control.exportWorksheet = async () => {
 	if (control.rows.length === 0) {
 		alert("No worksheet data to export.");
 		return;
@@ -295,17 +295,24 @@ control.exportWorksheet = () => {
 	rows.push(['', 'Totals', '', '', '', '', '', '', isDrTotal / 100, isCrTotal / 100, bsDrTotal / 100, bsCrTotal / 100]);
 
 	const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-	const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-	const url = URL.createObjectURL(blob);
-	const link = document.createElement('a');
 	const businessName = (getBusinessName() || 'business').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
 
-	link.href = url;
-	link.download = `worksheet-${businessName}.csv`;
-	document.body.appendChild(link);
-	link.click();
-	document.body.removeChild(link);
-	URL.revokeObjectURL(url);
+	try {
+		const result = await ipcRenderer.invoke('save-export-file', {
+			title: 'Save worksheet CSV',
+			defaultPath: `worksheet-${businessName}.csv`,
+			filters: [{ name: 'CSV Files', extensions: ['csv'] }],
+			content: csv
+		});
+
+		if (!result.didFail && result.message) {
+			alert("Worksheet CSV saved successfully!");
+		} else if (result.didFail) {
+			alert(result.message);
+		}
+	} catch (err) {
+		console.log("Client error: ", err);
+	}
 };
 
 export default control;

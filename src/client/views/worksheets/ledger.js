@@ -118,7 +118,7 @@ control.exportLedgerPdf = async () => {
 	}
 };
 
-control.exportLedger = () => {
+control.exportLedger = async () => {
 	const accounts = control.visibleAccounts();
 	if (accounts.length === 0) {
 		alert("No ledger entries to export.");
@@ -144,17 +144,24 @@ control.exportLedger = () => {
 	}
 
 	const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
-	const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-	const url = URL.createObjectURL(blob);
-	const link = document.createElement('a');
 	const businessName = (getBusinessName() || 'business').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
 
-	link.href = url;
-	link.download = `ledger-${businessName}.csv`;
-	document.body.appendChild(link);
-	link.click();
-	document.body.removeChild(link);
-	URL.revokeObjectURL(url);
+	try {
+		const result = await ipcRenderer.invoke('save-export-file', {
+			title: 'Save ledger CSV',
+			defaultPath: `ledger-${businessName}.csv`,
+			filters: [{ name: 'CSV Files', extensions: ['csv'] }],
+			content: csv
+		});
+
+		if (!result.didFail && result.message) {
+			alert("Ledger CSV saved successfully!");
+		} else if (result.didFail) {
+			alert(result.message);
+		}
+	} catch (err) {
+		console.log("Client error: ", err);
+	}
 };
 
 control.fetchLedgerLines = async () => {

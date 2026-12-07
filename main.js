@@ -1,5 +1,5 @@
 import db_pkg from './src/data/database.cjs';
-import { app, BrowserWindow, dialog, ipcMain } from 'electron/main';
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron/main';
 import path from 'path';
 import fs from 'fs/promises';
 import { createJournalEntry, createAdjustment, voidJournalEntry, deleteJournalEntry, createBusiness, editAccount, deleteBusiness, createAccount, deleteAccounts } from './src/logic/writesToDb.js';
@@ -144,6 +144,28 @@ ipcMain.handle('print-ledger-to-pdf', async (event) => {
     });
 
     await fs.writeFile(saveDialog.filePath, pdfBuffer);
+    shell.showItemInFolder(saveDialog.filePath);
+    return { didFail: false, message: saveDialog.filePath };
+  } catch (error) {
+    return { didFail: true, message: error.message };
+  }
+});
+
+ipcMain.handle('save-export-file', async (event, payload) => {
+  try {
+    const mainWindow = BrowserWindow.getAllWindows()[0];
+    const saveDialog = await dialog.showSaveDialog(mainWindow, {
+      title: payload.title || 'Save export file',
+      defaultPath: payload.defaultPath || 'export.csv',
+      filters: payload.filters || [{ name: 'CSV Files', extensions: ['csv'] }]
+    });
+
+    if (saveDialog.canceled || !saveDialog.filePath) {
+      return { didFail: false, message: null };
+    }
+
+    await fs.writeFile(saveDialog.filePath, payload.content, 'utf-8');
+    shell.showItemInFolder(saveDialog.filePath);
     return { didFail: false, message: saveDialog.filePath };
   } catch (error) {
     return { didFail: true, message: error.message };
