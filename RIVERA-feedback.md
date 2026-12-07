@@ -115,7 +115,7 @@ Cycle 2:
 - (done)In journal entries, can we just also have a delete entry feature? [low
   priority]
 
-- In general  ledger t account view,  switch the credit and date/description
+- (done)In general  ledger t account view,  switch the credit and date/description
   placement. Put a line under it so its more consistent and easier to read.
   Refer to the given pictures I have on how t account balances work. [Medium
   priority]
