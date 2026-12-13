@@ -567,6 +567,10 @@
 	font-weight: 700;
 }
 
+.workspace-container .content #ledgerReport .is-credit-over-debit {
+	color: var(--danger-color);
+}
+
 .workspace-container .content .coa-table-wrap .coa-table tbody tr.is-clickable {
 	cursor: pointer;
 }
