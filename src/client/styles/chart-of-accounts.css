@@ -775,7 +775,7 @@
 }
 
 .je-entry-modal .coa-edit-modal-body {
-	max-height: 64vh;
+	max-height: 80vh;
 	overflow-y: auto;
 }
 
@@ -791,6 +791,12 @@
 	font-size: 0.8rem;
 	font-weight: 600;
 	color: var(--fg-color-3);
+}
+
+#journalEntryLines {
+	height: var(--je-lines-height, 16rem);
+	overflow-y: auto;
+	padding-right: 0.25rem;
 }
 
 .je-entry-modal .je-line input,
@@ -816,6 +822,7 @@
 .je-line-actions {
 	display: flex;
 	align-items: center;
+	flex-wrap: wrap;
 	gap: 0.75rem;
 }
 
@@ -854,6 +861,26 @@
 
 .je-add-line-btn:hover {
 	background-color: var(--bg-color);
+}
+
+.je-lines-height-control {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-left: auto;
+	font-size: 0.8rem;
+	color: var(--fg-color-3);
+}
+
+.je-lines-height-control input[type="range"] {
+	width: 6rem;
+	accent-color: var(--fg-color-2);
+}
+
+.je-lines-height-value {
+	min-width: 3.2rem;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
 }
 
 .workspace-container .content .coa-table-wrap .je-entry-table tbody tr.is-voided td {

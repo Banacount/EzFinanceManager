@@ -17,6 +17,7 @@ control.lineUndoStack = [];
 control.lineRedoStack = [];
 control.voidingEntryID = null;
 control.deletingEntryID = null;
+control.linesHeight = 16;
 
 const toCentavos = (value) => Math.round(Number(value || 0) * 100);
 
@@ -141,6 +142,11 @@ control.render = () => {
 							<button type="button" class="je-add-line-btn" id="addJournalLineBtn">Add line +</button>
 							<button type="button" class="je-history-btn" id="undoJournalLineBtn" disabled>Undo</button>
 							<button type="button" class="je-history-btn" id="redoJournalLineBtn" disabled>Redo</button>
+							<label class="je-lines-height-control" for="journalLinesHeightInput">
+								<span>Lines height</span>
+								<input type="range" id="journalLinesHeightInput" min="8" max="28" step="1" value="16">
+								<span class="je-lines-height-value" id="journalLinesHeightValue">16rem</span>
+							</label>
 						</div>
 					</div>
 
@@ -225,6 +231,10 @@ control.init = () => {
 	});
 	document.getElementById("undoJournalLineBtn").addEventListener("click", (e) => control.undoJournalLine());
 	document.getElementById("redoJournalLineBtn").addEventListener("click", (e) => control.redoJournalLine());
+	document.getElementById("journalLinesHeightInput").addEventListener("input", (e) => {
+		control.linesHeight = Number(e.target.value);
+		control.applyLinesHeight();
+	});
 
 	document.addEventListener("keydown", (e) => {
 		if (!entryModal.classList.contains("is-active")) return;
@@ -368,6 +378,7 @@ control.openJournalEntryModal = async () => {
 	control.addJournalLine(control.modalAccounts);
 	control.addJournalLine(control.modalAccounts);
 	control.updateLineHistoryButtons();
+	control.applyLinesHeight();
 	document.getElementById("journalEntryModal").classList.add("is-active");
 };
 
@@ -456,6 +467,12 @@ control.redoJournalLine = () => {
 control.updateLineHistoryButtons = () => {
 	document.getElementById("undoJournalLineBtn").disabled = control.lineUndoStack.length === 0;
 	document.getElementById("redoJournalLineBtn").disabled = control.lineRedoStack.length === 0;
+};
+
+control.applyLinesHeight = () => {
+	document.getElementById("journalEntryLines").style.setProperty('--je-lines-height', `${control.linesHeight}rem`);
+	document.getElementById("journalLinesHeightInput").value = control.linesHeight;
+	document.getElementById("journalLinesHeightValue").textContent = `${control.linesHeight}rem`;
 };
 
 control.renderEntryRows = (entries) => {
