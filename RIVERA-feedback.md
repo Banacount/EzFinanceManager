@@ -120,6 +120,8 @@ Cycle 2:
   Refer to the given pictures I have on how t account balances work. [Medium
   priority]
 
-- qol feature: when you export pdf, file explorer should open where it was
+- (done) qol feature: when you export pdf, file explorer should open where it was
   saved or mention ----where it is saved in the file explorer. By default, it
   goes to downloads. [very low priority]
+
+
