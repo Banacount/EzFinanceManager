@@ -670,6 +670,22 @@
 	border-color: var(--fg-color-2);
 }
 
+.coa-edit-modal .coa-edit-modal-field .je-reference-field {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.coa-edit-modal .coa-edit-modal-field .je-reference-field input {
+	width: auto;
+	flex: 1;
+	min-width: 0;
+}
+
+.coa-edit-modal .coa-edit-modal-field .je-reference-field .je-history-btn {
+	flex-shrink: 0;
+}
+
 .coa-edit-modal .coa-edit-modal-footer {
 	display: flex;
 	flex-direction: row;

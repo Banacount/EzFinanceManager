@@ -21,6 +21,19 @@ control.linesHeight = 16;
 
 const toCentavos = (value) => Math.round(Number(value || 0) * 100);
 
+const generateJournalEntryNumber = (entries) => {
+	const prefix = `JE-${getBusinessId()}-`;
+	const highestSequence = (entries || []).reduce((highest, entry) => {
+		const reference = String(entry.ReferenceNo || '');
+		if (!reference.startsWith(prefix)) return highest;
+
+		const sequence = Number(reference.slice(prefix.length));
+		return Number.isFinite(sequence) ? Math.max(highest, sequence) : highest;
+	}, 0);
+
+	return `${prefix}${String(highestSequence + 1).padStart(4, '0')}`;
+};
+
 const entryMatchesFilter = (entry) => {
 	if (control.activeFilter === 'cash') {
 		return entry.lines.some(line => line.AccountCode === '110' || line.AccountName.toLowerCase().includes('cash'));
@@ -121,7 +134,10 @@ control.render = () => {
 						</div>
 						<div class="coa-edit-modal-field">
 							<label for="entryReferenceInput">Journal Entry Number</label>
-							<input type="text" id="entryReferenceInput">
+							<div class="je-reference-field">
+								<input type="text" id="entryReferenceInput">
+								<button type="button" class="je-history-btn" id="autoEntryReferenceBtn">Auto</button>
+							</div>
 						</div>
 						<div class="coa-edit-modal-field">
 							<label for="entryDescriptionInput">Description</label>
@@ -234,6 +250,9 @@ control.init = () => {
 	document.getElementById("journalLinesHeightInput").addEventListener("input", (e) => {
 		control.linesHeight = Number(e.target.value);
 		control.applyLinesHeight();
+	});
+	document.getElementById("autoEntryReferenceBtn").addEventListener("click", (e) => {
+		document.getElementById("entryReferenceInput").value = generateJournalEntryNumber(control.entries);
 	});
 
 	document.addEventListener("keydown", (e) => {
@@ -360,15 +379,24 @@ control.init = () => {
 control.openJournalEntryModal = async () => {
 	if (getBusinessId() < 0) return;
 
-	const getAccounts = await ipcRenderer.invoke('get-all-accounts', getBusinessId());
+	const [getAccounts, getJournal] = await Promise.all([
+		ipcRenderer.invoke('get-all-accounts', getBusinessId()),
+		ipcRenderer.invoke('get-journal-entries', getBusinessId())
+	]);
 	if (getAccounts.didFail) {
 		alert(getAccounts.message);
 		return;
 	}
+	if (getJournal.didFail) {
+		alert(getJournal.message);
+		return;
+	}
 
 	control.modalAccounts = getAccounts.message;
+	control.entries = getJournal.message;
+	control.renderEntryRows(control.entries);
 	document.getElementById("entryDateInput").value = new Date().toISOString().slice(0, 10);
-	document.getElementById("entryReferenceInput").value = "";
+	document.getElementById("entryReferenceInput").value = generateJournalEntryNumber(control.entries);
 	document.getElementById("entryDescriptionInput").value = "";
 	document.getElementById("entryCreatedByInput").value = getSetting('creatorName');
 	document.getElementById("journalEntryLines").innerHTML = "";
