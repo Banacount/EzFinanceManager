@@ -164,7 +164,10 @@ ipcMain.handle('save-export-file', async (event, payload) => {
       return { didFail: false, message: null };
     }
 
-    await fs.writeFile(saveDialog.filePath, payload.content, 'utf-8');
+    const content = saveDialog.filePath.toLowerCase().endsWith('.csv') && !payload.content.startsWith('\uFEFF')
+      ? '\uFEFF' + payload.content
+      : payload.content;
+    await fs.writeFile(saveDialog.filePath, content, 'utf-8');
     shell.showItemInFolder(saveDialog.filePath);
     return { didFail: false, message: saveDialog.filePath };
   } catch (error) {

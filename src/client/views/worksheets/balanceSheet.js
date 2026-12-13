@@ -1,6 +1,6 @@
 import { getBusinessName } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { fetchAdjustedLines, formatAmount, groupAccountLines, printReport, signedBalance } from './reportData.js';
+import { applyClosingEntries, buildClosingEntries, fetchAdjustedLines, formatAmount, groupAccountLines, printReport, signedBalance } from './reportData.js';
 
 const control = {};
 
@@ -61,7 +61,11 @@ control.renderBalanceSheet = () => {
 	tableBody.innerHTML = "";
 	control.updateSubtitle();
 
-	const accounts = groupAccountLines(control.lines).map((account) => ({
+	const adjustedAccounts = groupAccountLines(control.lines);
+	const accounts = applyClosingEntries(
+		adjustedAccounts,
+		buildClosingEntries(adjustedAccounts)
+	).map((account) => ({
 		...account,
 		balance: signedBalance(account)
 	}));
@@ -69,14 +73,10 @@ control.renderBalanceSheet = () => {
 	const assets = accounts.filter(account => account.accountType === 'Asset');
 	const liabilities = accounts.filter(account => account.accountType === 'Liability');
 	const ownerEquity = accounts.filter(account => account.accountType === 'Owners Equity');
-	const incomeAccounts = accounts.filter(account => account.accountType === 'Income');
-	const expenses = accounts.filter(account => account.accountType === 'Expenses');
 
-	const netIncome = incomeAccounts.reduce((total, account) => total + account.balance, 0) -
-		expenses.reduce((total, account) => total + account.balance, 0);
 	const totalAssets = assets.reduce((total, account) => total + account.balance, 0);
 	const totalLiabilities = liabilities.reduce((total, account) => total + account.balance, 0);
-	const totalOwnerEquity = ownerEquity.reduce((total, account) => total + account.balance, 0) + netIncome;
+	const totalOwnerEquity = ownerEquity.reduce((total, account) => total + account.balance, 0);
 
 	const addSection = (label) => {
 		const tr = document.createElement('tr');
@@ -117,7 +117,6 @@ control.renderBalanceSheet = () => {
 	for (const account of ownerEquity) {
 		addRow(account.accountName, account.balance);
 	}
-	addRow(netIncome >= 0 ? 'Net Income' : 'Net Loss', Math.abs(netIncome));
 	addRow("Total Owner's Equity", totalOwnerEquity);
 	addRow("Total Liabilities & Owner's Equity", totalLiabilities + totalOwnerEquity, 'total-row');
 };
