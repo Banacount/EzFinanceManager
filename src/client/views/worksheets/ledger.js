@@ -299,25 +299,22 @@ control.renderTAccounts = (accounts, report) => {
 		const addEntry = (column, line, amount, side) => {
 			const entry = document.createElement('div');
 			const date_ = document.createElement('span');
-			const ref_ = document.createElement('span');
 			const description_ = document.createElement('span');
 			const amount_ = document.createElement('span');
 
 			entry.className = 't-account-entry';
 			date_.className = 't-account-date mono-nums';
-			ref_.className = 't-account-ref';
 			description_.className = 't-account-description';
 			amount_.className = 't-account-amount mono-nums';
 
 			date_.textContent = formatDate(line.EntryDate);
-			ref_.textContent = line.ReferenceNo || "";
 			description_.textContent = line.Description;
 			amount_.textContent = formatAmount(amount);
 
 			if (side === 'credit') {
-				entry.append(amount_, description_, ref_, date_);
+				entry.append(amount_, description_, date_);
 			} else {
-				entry.append(date_, ref_, description_, amount_);
+				entry.append(date_, description_, amount_);
 			}
 			column.appendChild(entry);
 		};
