@@ -22,6 +22,8 @@ const { ipcRenderer } = require('electron');
 
 const CURRENT_BUSINESS_ID = "current_business_id";
 const CURRENT_BUSINESS_NAME = "current_business_name";
+const CURRENT_BUSINESS_PERIOD_START = "current_business_period_start";
+const CURRENT_BUSINESS_PERIOD_END = "current_business_period_end";
 const CURRENT_PAGE = "current_page";
 
 applySettings();
@@ -72,10 +74,16 @@ export function loadPage (name) {
 	setCurrentPage(displayedPage);
 }
 
-export function setBusinessId (number, businessName) {
+export function setBusinessId (number, businessName, periodStart, periodEnd) {
 	localStorage.setItem(CURRENT_BUSINESS_ID, number)
 	if (businessName !== undefined) {
 		localStorage.setItem(CURRENT_BUSINESS_NAME, businessName)
+	}
+	if (periodStart !== undefined) {
+		localStorage.setItem(CURRENT_BUSINESS_PERIOD_START, periodStart)
+	}
+	if (periodEnd !== undefined) {
+		localStorage.setItem(CURRENT_BUSINESS_PERIOD_END, periodEnd)
 	}
 }
 export function getBusinessId () {
@@ -83,6 +91,12 @@ export function getBusinessId () {
 }
 export function getBusinessName () {
 	return localStorage.getItem(CURRENT_BUSINESS_NAME) || '';
+}
+export function getBusinessPeriodStart () {
+	return localStorage.getItem(CURRENT_BUSINESS_PERIOD_START) || '';
+}
+export function getBusinessPeriodEnd () {
+	return localStorage.getItem(CURRENT_BUSINESS_PERIOD_END) || '';
 }
 export function getCurrentPage () {
 	return localStorage.getItem(CURRENT_PAGE) || 'main-menu';
@@ -97,6 +111,12 @@ if (localStorage.getItem(CURRENT_BUSINESS_ID) === null) {
 }
 if (localStorage.getItem(CURRENT_BUSINESS_NAME) === null) {
 	localStorage.setItem(CURRENT_BUSINESS_NAME, '');
+}
+if (localStorage.getItem(CURRENT_BUSINESS_PERIOD_START) === null) {
+	localStorage.setItem(CURRENT_BUSINESS_PERIOD_START, '');
+}
+if (localStorage.getItem(CURRENT_BUSINESS_PERIOD_END) === null) {
+	localStorage.setItem(CURRENT_BUSINESS_PERIOD_END, '');
 }
 
 // sum app all dom elements

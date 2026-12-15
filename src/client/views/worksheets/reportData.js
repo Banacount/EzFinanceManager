@@ -1,4 +1,4 @@
-import { getBusinessId } from '../../renderer.js';
+import { getBusinessId, getBusinessPeriodEnd } from '../../renderer.js';
 import { CURRENCY_SYMBOLS, getSetting } from '../../settings.js';
 const { ipcRenderer } = require('electron');
 
@@ -144,7 +144,7 @@ export function buildClosingEntries(accounts) {
 			if (lineDate > latest) latest = lineDate;
 		}
 		return latest;
-	}, '2026-01-31');
+	}, getBusinessPeriodEnd() || '');
 
 	const entries = [];
 

@@ -1,4 +1,4 @@
-import { getBusinessId } from "../renderer.js";
+import { getBusinessId, getBusinessName, setBusinessId } from "../renderer.js";
 import { getSetting } from "../settings.js";
 import { loadWorkspaceData } from "./businessMenu.js";
 import businessMenu from "./businessMenu.js";
@@ -68,6 +68,7 @@ control.init = () => {
 
 			if (!contactForChange.didFail) {
 				alert("Successfully Changed Business Date!");
+				setBusinessId(getBusinessId(), getBusinessName(), business.PeriodStart, business.PeriodEnd);
 				closeModal();
 				businessMenu.loadBusinessItems();
 				loadWorkspaceData();

@@ -1,6 +1,6 @@
-import { getBusinessName } from '../../renderer.js';
+import { getBusinessName, getBusinessPeriodEnd } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { balanceBySide, fetchPostedAdjustmentLines, fetchPostedJournalLines, formatAmount, groupAccountLines, printReport } from './reportData.js';
+import { balanceBySide, fetchPostedAdjustmentLines, fetchPostedJournalLines, formatAmount, formatDate, groupAccountLines, printReport } from './reportData.js';
 
 const control = {};
 
@@ -16,7 +16,7 @@ control.render = () => {
 			<div class="coa-header">
 				<div>
 					<h2>Adjusted Trial Balance (AJTB)</h2>
-					<p class="coa-subtitle">Juan’s Bakery · As of Jan 31, 2026</p>
+					<p class="coa-subtitle">Adjusted trial balance</p>
 					<p class="coa-balance-status" id="ajtbBalanceStatus"></p>
 				</div>
 				<div class="coa-actions">
@@ -60,7 +60,11 @@ control.init = () => {
 control.updateSubtitle = () => {
 	const subtitle = document.querySelector(`#${control.name} .coa-subtitle`);
 	if (subtitle) {
-		subtitle.textContent = `${getBusinessName() || 'Business'} · As of Jan 31, 2026`;
+		const periodEnd = getBusinessPeriodEnd();
+		const periodLabel = periodEnd ? `As of ${formatDate(periodEnd)}` : '';
+		subtitle.textContent = periodLabel
+			? `${getBusinessName() || 'Business'} · ${periodLabel}`
+			: `${getBusinessName() || 'Business'}`;
 	}
 };
 

@@ -1,4 +1,4 @@
-import { getBusinessId } from '../../renderer.js';
+import { getBusinessId, getBusinessName, getBusinessPeriodEnd, getBusinessPeriodStart } from '../../renderer.js';
 import { getSetting } from '../../settings.js';
 import { loadWorkspaceData } from '../businessMenu.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
@@ -63,7 +63,7 @@ control.render = () => {
 			<div class="coa-header">
 				<div>
 					<h2>Journal Entries</h2>
-					<p class="coa-subtitle">General Journal · Jan 1, 2026 to Jan 31, 2026</p>
+					<p class="coa-subtitle" id="journalEntriesSubtitle">General Journal</p>
 				</div>
 				<div class="coa-actions">
 					<input type="search" id="searchJournalInput" placeholder="Search date or description">
@@ -376,6 +376,8 @@ control.init = () => {
 		control.hideVoided = e.target.checked;
 		control.renderEntryRows(control.entries);
 	});
+
+	control.refreshSubtitle();
 };
 
 control.openJournalEntryModal = async () => {
@@ -609,8 +611,23 @@ control.renderEntryRows = (entries) => {
 	}
 };
 
+control.refreshSubtitle = () => {
+	const subtitle = document.getElementById("journalEntriesSubtitle");
+	if (!subtitle) return;
+
+	const periodStart = getBusinessPeriodStart();
+	const periodEnd = getBusinessPeriodEnd();
+	const periodLabel = periodStart && periodEnd
+		? `${formatDate(periodStart)} to ${formatDate(periodEnd)}`
+		: (getBusinessName() || 'Business');
+
+	subtitle.textContent = `General Journal · ${periodLabel}`;
+};
+
 control.fetchJournalEntries = async () => {
 	if (getBusinessId() < 0) return;
+
+	control.refreshSubtitle();
 
 	const getJournal = await ipcRenderer.invoke('get-journal-entries', getBusinessId());
 	if (getJournal.didFail) return getJournal;

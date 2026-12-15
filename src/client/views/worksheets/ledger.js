@@ -1,4 +1,4 @@
-import { getBusinessName } from '../../renderer.js';
+import { getBusinessName, getBusinessPeriodEnd, getBusinessPeriodStart } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
 import { displayBalance, fetchPostedJournalLines, formatAmount, formatDate, groupAccountLines, signedBalance } from './reportData.js';
 const { ipcRenderer } = require('electron');
@@ -18,7 +18,7 @@ control.render = () => {
 			<div class="coa-header">
 				<div>
 					<h2>General Ledger</h2>
-					<p class="coa-subtitle">Account postings · Jan 1, 2026 to Jan 31, 2026</p>
+					<p class="coa-subtitle">Account postings</p>
 				</div>
 				<div class="coa-actions">
 					<input type="search" id="searchLedgerInput" placeholder="Search account title">
@@ -75,7 +75,14 @@ control.init = () => {
 control.updateSubtitle = () => {
 	const subtitle = document.querySelector(`#${control.name} .coa-subtitle`);
 	if (subtitle) {
-		subtitle.textContent = `${getBusinessName() || 'Business'} · Jan 1, 2026 to Jan 31, 2026`;
+		const periodStart = getBusinessPeriodStart();
+		const periodEnd = getBusinessPeriodEnd();
+		const periodLabel = periodStart && periodEnd
+			? `${formatDate(periodStart)} to ${formatDate(periodEnd)}`
+			: '';
+		subtitle.textContent = periodLabel
+			? `${getBusinessName() || 'Business'} · ${periodLabel}`
+			: `${getBusinessName() || 'Business'}`;
 	}
 };
 

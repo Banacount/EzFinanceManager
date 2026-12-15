@@ -180,7 +180,7 @@ control.init = () => {
 				businessItemContainer.appendChild(itemElement);
 
 				button.addEventListener('click', (e) => {
-					setBusinessId(business.BusinessID, business.BusinessName);
+					setBusinessId(business.BusinessID, business.BusinessName, business.PeriodStart, business.PeriodEnd);
 					updateWorkspaceTitle();
 					ipcRenderer.invoke('set-window-title', business.BusinessName);
 					loadPage('chart-of-accounts');
