@@ -479,6 +479,9 @@
 	padding: 1.25rem;
 	box-sizing: border-box;
 }
+.workspace-container .content #ledgerReport .t-account-block .coa-subtitle {
+	margin-top: 1rem;
+}
 
 .workspace-container .content #ledgerReport .t-account-block h3 {
 	font-size: 1rem;
