@@ -11,15 +11,15 @@
 		display: none !important;
 	}
 
-	body:is(.printing-report, .printing-ledger) #appContainer > :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) {
+	body:is(.printing-report, .printing-ledger) #appContainer > :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) {
 		display: block !important;
 	}
 
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) :is(.workspace-container > header, .coa-header .coa-actions, .coa-filters, .coa-edit-modal) {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) :is(.workspace-container > header, .coa-header .coa-actions, .coa-filters, .coa-edit-modal) {
 		display: none !important;
 	}
 
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) :is(.workspace-container, .workspace-container .content) {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) :is(.workspace-container, .workspace-container .content) {
 		width: 100%;
 		max-width: none;
 		margin: 0;
@@ -27,24 +27,24 @@
 		background-color: #FFFFFF;
 	}
 
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-header {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) .coa-header {
 		display: block;
 		margin: 0 0 6mm;
 		padding: 0;
 	}
 
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-header h2 {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) .coa-header h2 {
 		font-size: 18pt;
 		color: #000000;
 	}
 
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-header .coa-subtitle {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) .coa-header .coa-subtitle {
 		margin-top: 2mm;
 		font-size: 10pt;
 		color: #000000;
 	}
 
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table-wrap {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) .coa-table-wrap {
 		width: 100%;
 		max-width: none;
 		margin: 0;
@@ -55,7 +55,7 @@
 		overflow: visible;
 	}
 
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) .coa-table {
 		width: 100%;
 		min-width: 0 !important;
 		border-collapse: collapse;
@@ -63,17 +63,17 @@
 		font-size: 10pt;
 	}
 
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table thead {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) .coa-table thead {
 		display: table-header-group;
 	}
 
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table tr {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) .coa-table tr {
 		break-inside: avoid;
 		page-break-inside: avoid;
 	}
 
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table th,
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table td {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) .coa-table th,
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) .coa-table td {
 		border: 1px solid #000000;
 		background-color: #FFFFFF !important;
 		color: #000000 !important;
@@ -81,12 +81,12 @@
 		padding: 2mm;
 	}
 
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table th {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) .coa-table th {
 		border-bottom: 1px solid #000000;
 		color: #000000 !important;
 	}
 
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) .coa-table tr.total-row td {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) .coa-table tr.total-row td {
 		border-top: 1px solid #000000;
 		border-bottom: 2px double #000000;
 	}
@@ -127,11 +127,15 @@
 		border-top: 1px solid #000000;
 	}
 
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) *,
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) *::before,
-	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger) *::after {
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) *,
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) *::before,
+	body:is(.printing-report, .printing-ledger) :is(#ujbt, #ajtb, #pcbt, #income-statement, #balance-sheet, #ledger, #journal-entries) *::after {
 		box-shadow: none !important;
 		text-shadow: none !important;
 		animation: none !important;
+	}
+
+	body.printing-report #journal-entries .col-action {
+		display: none !important;
 	}
 }

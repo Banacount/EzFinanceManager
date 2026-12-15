@@ -2,7 +2,7 @@ import { getBusinessId } from '../../renderer.js';
 import { getSetting } from '../../settings.js';
 import { loadWorkspaceData } from '../businessMenu.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { formatAmount, formatDate } from './reportData.js';
+import { formatAmount, formatDate, printReport } from './reportData.js';
 const { ipcRenderer } = require('electron');
 
 const control = {};
@@ -67,6 +67,7 @@ control.render = () => {
 				</div>
 				<div class="coa-actions">
 					<input type="search" id="searchJournalInput" placeholder="Search date or description">
+					<button type="button" class="coa-secondary-btn" id="printJournalBtn">Print journal</button>
 					<button type="button" class="coa-primary-btn" id="addEntryBtn">Add entry +</button>
 				</div>
 			</div>
@@ -91,7 +92,7 @@ control.render = () => {
 							<th>Ref</th>
 							<th class="text-right">Debit</th>
 							<th class="text-right">Credit</th>
-							<th>Action</th>
+							<th class="col-action">Action</th>
 						</tr>
 					</thead>
 					<tbody id="journalEntriesTable">
@@ -354,6 +355,7 @@ control.init = () => {
 	});
 
 	document.getElementById("addEntryBtn").addEventListener("click", (e) => control.openJournalEntryModal());
+	document.getElementById("printJournalBtn").addEventListener("click", (e) => printReport());
 
 	const filterButtons = document.querySelectorAll(`#${control.name} .coa-filters button[data-filter]`);
 	filterButtons.forEach((button) => {
@@ -514,11 +516,13 @@ control.renderEntryRows = (entries) => {
 	if (displayedEntries.length === 0) {
 		const tr = document.createElement('tr');
 		const empty_ = document.createElement('td');
+		const action_ = document.createElement('td');
 
-		empty_.colSpan = 6;
+		empty_.colSpan = 5;
 		empty_.textContent = "No journal entries match the current filters.";
+		action_.className = 'col-action';
 
-		tr.append(empty_);
+		tr.append(empty_, action_);
 		journalEntriesTable.appendChild(tr);
 		return;
 	}
@@ -554,6 +558,7 @@ control.renderEntryRows = (entries) => {
 				tr.classList.add('is-voided');
 			}
 
+			action_.className = 'col-action';
 			if (index === 0) {
 				const actionWrap = document.createElement('div');
 				actionWrap.className = 'je-action-buttons';
@@ -589,15 +594,17 @@ control.renderEntryRows = (entries) => {
 		const noteRow = document.createElement('tr');
 		const noteSpacer = document.createElement('td');
 		const note = document.createElement('td');
+		const noteAction = document.createElement('td');
 
 		noteRow.className = 'entry-note';
 		if (isVoided) {
 			noteRow.classList.add('is-voided');
 		}
-		note.colSpan = 5;
+		note.colSpan = 4;
 		note.textContent = entry.Description;
+		noteAction.className = 'col-action';
 
-		noteRow.append(noteSpacer, note);
+		noteRow.append(noteSpacer, note, noteAction);
 		journalEntriesTable.appendChild(noteRow);
 	}
 };
