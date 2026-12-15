@@ -1,5 +1,5 @@
 import db_pkg from '../data/database.cjs';
-import { TransactionPayloadSchema, AdjustmentPayloadSchema, JournalEntryVoidSchema, JournalEntryDeleteSchema, BusinessSchema, AccountEditSchema, BusinessDeleteSchema, AccountAddSchema, AccountsDeleteSchema } from './schemas.js';
+import { TransactionPayloadSchema, AdjustmentPayloadSchema, JournalEntryVoidSchema, JournalEntryDeleteSchema, BusinessSchema, BusinessDateSchema, AccountEditSchema, BusinessDeleteSchema, AccountAddSchema, AccountsDeleteSchema } from './schemas.js';
 
 const { db } = db_pkg;
 
@@ -277,6 +277,50 @@ export function createBusiness(payload) {
     return { success: true, businessID: newBusinessID, message: "Business created and accounts seeded successfully." };
   } catch (error) {
     throw new Error(`Failed to create business: ${error.message}`);
+  }
+}
+
+export function changeBusinessDate(payload) {
+  const validation = BusinessDateSchema.safeParse(payload);
+  if (!validation.success) {
+    throw new Error(`Validation failed: ${validation.error.issues.map(i => i.message).join(', ')}`);
+  }
+
+  const { businessID, periodStart, periodEnd, editedBy } = validation.data;
+
+  const updateBusinessDateTx = db.transaction(() => {
+    const existingBusiness = db.prepare(`
+      SELECT * FROM Business WHERE BusinessID = ?
+    `).get(businessID);
+
+    if (!existingBusiness) {
+      throw new Error("Business not found.");
+    }
+
+    db.prepare(`
+      UPDATE Business
+      SET PeriodStart = ?, PeriodEnd = ?
+      WHERE BusinessID = ?
+    `).run(periodStart, periodEnd, businessID);
+
+    db.prepare(`
+      INSERT INTO AuditTrail (TableName, RecordID, Action, OldValue, NewValue, ActionDate, UserName)
+      VALUES ('Business', ?, 'UPDATE', ?, ?, datetime('now'), ?)
+    `).run(
+      businessID,
+      JSON.stringify({ periodStart: existingBusiness.PeriodStart, periodEnd: existingBusiness.PeriodEnd }),
+      JSON.stringify({ periodStart, periodEnd }),
+      editedBy
+    );
+
+    return businessID;
+  });
+
+  try {
+    const updatedBusinessID = updateBusinessDateTx();
+    return { success: true, businessID: updatedBusinessID, message: "Business date successfully updated." };
+  } catch (error) {
+    throw error;
   }
 }
 

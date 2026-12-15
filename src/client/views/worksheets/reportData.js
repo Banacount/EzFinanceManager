@@ -39,7 +39,7 @@ export async function fetchAccounts() {
 }
 
 export function printReport() {
-	const activePage = Array.from(document.querySelectorAll('#appContainer > div')).find((page) => page.style.display !== 'none');
+	const activePage = Array.from(document.querySelectorAll('#appContainer > div')).find((page) => page.style.display === 'block');
 	if (activePage) activePage.classList.add('is-print-target');
 
 	document.body.classList.add("printing-report");

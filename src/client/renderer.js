@@ -2,6 +2,7 @@ import { default as mainMenu } from './views/mainMenu.js'
 import { default as notFound } from './views/notFound.js'
 import { default as businessMenu, loadWorkspaceData } from './views/businessMenu.js'
 import { default as settings } from './views/settings.js'
+import { default as changeDateModal } from './views/changeDateModal.js'
 import { default as worksheet } from './views/worksheet.js';
 import { applySettings, getSetting } from './settings.js';
 
@@ -102,6 +103,7 @@ if (localStorage.getItem(CURRENT_BUSINESS_NAME) === null) {
 for (const page of pages) {
 	sumAllDom = sumAllDom + `<div id=${page.name}>${page.render()}</div>`;
 }
+sumAllDom = sumAllDom + changeDateModal.render();
 
 // put into the app container
 app.innerHTML = sumAllDom;
@@ -110,6 +112,11 @@ app.innerHTML = sumAllDom;
 for (const page of pages) {
 	page.init();
 }
+changeDateModal.init();
+
+ipcRenderer.on('open-change-date-modal', () => {
+	changeDateModal.openModal();
+});
 
 const isWorkspacePage = (pageName) => {
 	const pageElement = document.getElementById(pageName);

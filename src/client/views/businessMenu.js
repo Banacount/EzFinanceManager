@@ -194,6 +194,8 @@ control.init = () => {
 		}
 	};
 
+	control.loadBusinessItems = loadBusinessItems;
+
 	createBusinessBtn.addEventListener("click", async (e) => {
 		const businessNameIn = document.getElementById("inputBusinessName");
 		const ownerIn = document.getElementById("inputOwnerName");

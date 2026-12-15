@@ -56,6 +56,16 @@ export const BusinessSchema = z.object({
   path: ['periodEnd']
 });
 
+export const BusinessDateSchema = z.object({
+  businessID: z.number().int().positive("Invalid Business ID"),
+  periodStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Start date must be YYYY-MM-DD"),
+  periodEnd: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "End date must be YYYY-MM-DD"),
+  editedBy: z.string().min(1, "Editor username is required").default('System')
+}).refine(data => data.periodEnd >= data.periodStart, {
+  message: "End date must be on or after the start date.",
+  path: ['periodEnd']
+});
+
 export const AccountEditSchema = z.object({
   accountID: z.number().int().positive("Invalid Account ID"),
   businessID: z.number().int().positive("Invalid Business ID"),

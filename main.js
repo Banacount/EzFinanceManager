@@ -1,10 +1,11 @@
 import db_pkg from './src/data/database.cjs';
-import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron/main';
+import { app, BrowserWindow, dialog, ipcMain, shell, Menu } from 'electron/main';
 import path from 'path';
 import fs from 'fs/promises';
-import { createJournalEntry, createAdjustment, voidJournalEntry, deleteJournalEntry, createBusiness, editAccount, deleteBusiness, createAccount, deleteAccounts } from './src/logic/writesToDb.js';
+import { createJournalEntry, createAdjustment, voidJournalEntry, deleteJournalEntry, createBusiness, changeBusinessDate, editAccount, deleteBusiness, createAccount, deleteAccounts } from './src/logic/writesToDb.js';
 import { getAllBusiness, getAccounts, getJournalEntries, getPostedJournalLines, getAdjustments, getPostedAdjustmentLines } from './src/logic/readsFromDb.js';
 import { isNumericString } from './src/logic/utilities.js';
+import { windowRibbon } from './config.js';
 
 const { initializeDatabase, db } = db_pkg;
 initializeDatabase();
@@ -59,6 +60,9 @@ try {
 }
 
 app.whenReady().then(() => {
+  const menu = Menu.buildFromTemplate(windowRibbon);
+  Menu.setApplicationMenu(menu);
+
   const mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
@@ -185,6 +189,22 @@ ipcMain.handle('add-business', (event, business) => {
     };
 
     const result = createBusiness(businessPayload);
+    return { didFail: false, message: result };
+  } catch (error) {
+    return { didFail: true, message: error.message };
+  }
+});
+
+ipcMain.handle('change-business-date', (event, business) => {
+  try {
+    const businessPayload = {
+      businessID: Number(business.BusinessID),
+      periodStart: business.PeriodStart,
+      periodEnd: business.PeriodEnd,
+      editedBy: business.EditedBy
+    };
+
+    const result = changeBusinessDate(businessPayload);
     return { didFail: false, message: result };
   } catch (error) {
     return { didFail: true, message: error.message };
