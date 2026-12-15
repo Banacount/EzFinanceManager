@@ -39,8 +39,14 @@ export async function fetchAccounts() {
 }
 
 export function printReport() {
+	const activePage = Array.from(document.querySelectorAll('#appContainer > div')).find((page) => page.style.display !== 'none');
+	if (activePage) activePage.classList.add('is-print-target');
+
 	document.body.classList.add("printing-report");
-	window.addEventListener("afterprint", () => document.body.classList.remove("printing-report"), { once: true });
+	window.addEventListener("afterprint", () => {
+		document.body.classList.remove("printing-report");
+		document.querySelectorAll('.is-print-target').forEach((page) => page.classList.remove('is-print-target'));
+	}, { once: true });
 	window.print();
 }
 
