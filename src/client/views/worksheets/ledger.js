@@ -1,6 +1,6 @@
 import { getBusinessName, getBusinessPeriodEnd, getBusinessPeriodStart } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { displayBalance, fetchPostedJournalLines, formatAmount, formatDate, groupAccountLines, signedBalance } from './reportData.js';
+import { displayBalance, fetchPostedJournalLines, formatAmount, formatDate, formatMessageAmounts, groupAccountLines, signedBalance } from './reportData.js';
 const { ipcRenderer } = require('electron');
 
 const control = {};
@@ -115,7 +115,7 @@ control.exportLedgerPdf = async () => {
 		if (!result.didFail && result.message) {
 			alert("Ledger PDF saved successfully!");
 		} else if (result.didFail) {
-			alert(result.message);
+			alert(formatMessageAmounts(result.message));
 		}
 	} catch (err) {
 		console.log("Client error: ", err);
@@ -164,7 +164,7 @@ control.exportLedger = async () => {
 		if (!result.didFail && result.message) {
 			alert("Ledger CSV saved successfully!");
 		} else if (result.didFail) {
-			alert(result.message);
+			alert(formatMessageAmounts(result.message));
 		}
 	} catch (err) {
 		console.log("Client error: ", err);

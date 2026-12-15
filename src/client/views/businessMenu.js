@@ -11,6 +11,7 @@ import { default as closingEntries } from "./worksheets/closingEntries.js";
 import { default as pcbt } from "./worksheets/pcbt.js";
 import { default as worksheet } from "./worksheet.js";
 import { updateWorkspaceTitle } from "./workspaceHeader.js";
+import { formatMessageAmounts } from "./worksheets/reportData.js";
 const { ipcRenderer } = require('electron');
 
 export function loadWorkspaceData () {
@@ -143,7 +144,7 @@ control.init = () => {
 				closeDeleteModal();
 				loadBusinessItems();
 			} else {
-				alert(contactForDelete.message);
+				alert(formatMessageAmounts(contactForDelete.message));
 			}
 		} catch (err) {
 			console.log("Client error: ", err);
@@ -221,7 +222,7 @@ control.init = () => {
 				dateStart.value = "";
 				dateEnd.value = "";
 			} else {
-				alert(contactForAdd.message);
+				alert(formatMessageAmounts(contactForAdd.message));
 			}
 		} catch (err) {
 			console.log("Client error: ", err);

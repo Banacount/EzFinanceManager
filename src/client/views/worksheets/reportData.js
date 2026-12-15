@@ -29,6 +29,12 @@ export function formatDate(dateString) {
 	return dateString;
 }
 
+export function formatMessageAmounts(message) {
+	const text = String(message ?? '');
+	return text.replace(/Total debits \((-?\d+(?:\.\d+)?)\) must equal total credits \((-?\d+(?:\.\d+)?)\)/g,
+		(match, debits, credits) => `Total debits (${formatAmount(Number(debits))}) must equal total credits (${formatAmount(Number(credits))})`);
+}
+
 export async function fetchAccounts() {
 	if (getBusinessId() < 0) return null;
 

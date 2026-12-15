@@ -2,7 +2,7 @@ import { getBusinessId, getBusinessName, getBusinessPeriodEnd, getBusinessPeriod
 import { getSetting } from '../../settings.js';
 import { loadWorkspaceData } from '../businessMenu.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { formatAmount, formatDate, printReport } from './reportData.js';
+import { formatAmount, formatDate, formatMessageAmounts, printReport } from './reportData.js';
 const { ipcRenderer } = require('electron');
 
 const control = {};
@@ -285,7 +285,7 @@ control.init = () => {
 				closeVoidModal();
 				loadWorkspaceData();
 			} else {
-				alert(contactForVoid.message);
+				alert(formatMessageAmounts(contactForVoid.message));
 			}
 		} catch (err) {
 			console.log("Client error: ", err);
@@ -313,7 +313,7 @@ control.init = () => {
 				closeDeleteModal();
 				loadWorkspaceData();
 			} else {
-				alert(contactForDelete.message);
+				alert(formatMessageAmounts(contactForDelete.message));
 			}
 		} catch (err) {
 			console.log("Client error: ", err);
@@ -345,7 +345,7 @@ control.init = () => {
 				closeEntryModal();
 				loadWorkspaceData();
 			} else {
-				alert(contactForEntry.message);
+				alert(formatMessageAmounts(contactForEntry.message));
 			}
 		} catch (err) {
 			console.log("Client error: ", err);
@@ -388,11 +388,11 @@ control.openJournalEntryModal = async () => {
 		ipcRenderer.invoke('get-journal-entries', getBusinessId())
 	]);
 	if (getAccounts.didFail) {
-		alert(getAccounts.message);
+		alert(formatMessageAmounts(getAccounts.message));
 		return;
 	}
 	if (getJournal.didFail) {
-		alert(getJournal.message);
+		alert(formatMessageAmounts(getJournal.message));
 		return;
 	}
 

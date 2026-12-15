@@ -1,6 +1,6 @@
 import { getBusinessName } from '../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from './workspaceHeader.js';
-import { fetchPostedAdjustmentLines, fetchPostedJournalLines, formatAmount, groupAccountLines, printReport } from './worksheets/reportData.js';
+import { fetchPostedAdjustmentLines, fetchPostedJournalLines, formatAmount, formatMessageAmounts, groupAccountLines, printReport } from './worksheets/reportData.js';
 
 const control = {};
 
@@ -333,7 +333,7 @@ control.exportWorksheet = async () => {
 		if (!result.didFail && result.message) {
 			alert("Worksheet CSV saved successfully!");
 		} else if (result.didFail) {
-			alert(result.message);
+			alert(formatMessageAmounts(result.message));
 		}
 	} catch (err) {
 		console.log("Client error: ", err);

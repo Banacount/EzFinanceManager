@@ -2,6 +2,7 @@ import { getBusinessId, getBusinessName, setBusinessId } from "../renderer.js";
 import { getSetting } from "../settings.js";
 import { loadWorkspaceData } from "./businessMenu.js";
 import businessMenu from "./businessMenu.js";
+import { formatMessageAmounts } from "./worksheets/reportData.js";
 const { ipcRenderer } = require('electron');
 
 const control = {};
@@ -73,7 +74,7 @@ control.init = () => {
 				businessMenu.loadBusinessItems();
 				loadWorkspaceData();
 			} else {
-				alert(contactForChange.message);
+				alert(formatMessageAmounts(contactForChange.message));
 			}
 		} catch (err) {
 			console.log("Client error: ", err);
@@ -92,7 +93,7 @@ control.openModal = async () => {
 	try {
 		const getAllBusiness = await ipcRenderer.invoke('get-all-business');
 		if (getAllBusiness.didFail) {
-			alert(getAllBusiness.message);
+			alert(formatMessageAmounts(getAllBusiness.message));
 			return;
 		}
 

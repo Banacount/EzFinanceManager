@@ -46,6 +46,12 @@ export const JournalEntryDeleteSchema = z.object({
   deletedBy: z.string().trim().min(1, "Deleter username is required").default('System')
 });
 
+export const AdjustmentDeleteSchema = z.object({
+  businessID: z.number().int().positive("Invalid Business ID"),
+  adjustmentID: z.number().int().positive("Invalid Adjustment ID"),
+  deletedBy: z.string().trim().min(1, "Deleter username is required").default('System')
+});
+
 export const BusinessSchema = z.object({
   businessName: z.string().trim().min(1, "Business name is required"),
   ownerName: z.string().trim().min(1, "Owner name is required"),

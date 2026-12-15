@@ -1,6 +1,7 @@
 import { getBusinessId } from '../../renderer.js';
 import { loadWorkspaceData } from '../businessMenu.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
+import { formatMessageAmounts } from './reportData.js';
 const { ipcRenderer } = require('electron');
 
 const control = {};
@@ -241,7 +242,7 @@ control.init = () => {
 				closeFormModal();
 				loadWorkspaceData();
 			} else {
-				alert(contactForAccount.message);
+				alert(formatMessageAmounts(contactForAccount.message));
 			}
 		} catch (err) {
 			console.log("Client error: ", err);
@@ -270,7 +271,7 @@ control.init = () => {
 				exitSelectionMode();
 				loadWorkspaceData();
 			} else {
-				alert(contactForDelete.message);
+				alert(formatMessageAmounts(contactForDelete.message));
 			}
 		} catch (err) {
 			console.log("Client error: ", err);

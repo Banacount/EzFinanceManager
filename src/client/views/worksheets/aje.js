@@ -2,7 +2,7 @@ import { getBusinessId, getBusinessName } from '../../renderer.js';
 import { getSetting } from '../../settings.js';
 import { loadWorkspaceData } from '../businessMenu.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { fetchAccounts, formatAmount, formatDate } from './reportData.js';
+import { fetchAccounts, formatAmount, formatDate, formatMessageAmounts } from './reportData.js';
 const { ipcRenderer } = require('electron');
 
 const control = {};
@@ -15,6 +15,7 @@ control.modalAccounts = [];
 control.lineUndoStack = [];
 control.lineRedoStack = [];
 control.linesHeight = 16;
+control.deletingAdjustmentID = null;
 
 const toCentavos = (value) => Math.round(Number(value || 0) * 100);
 
@@ -63,6 +64,7 @@ control.render = () => {
 							<th>Type</th>
 							<th class="text-right">Debit</th>
 							<th class="text-right">Credit</th>
+							<th class="col-action">Action</th>
 						</tr>
 					</thead>
 					<tbody id="adjustmentsTable"></tbody>
@@ -130,6 +132,25 @@ control.render = () => {
 					</div>
 				</div>
 			</div>
+
+			<div class="coa-edit-modal coa-delete-modal je-void-modal" id="adjustmentDeleteModal">
+				<div class="coa-edit-modal-backdrop" id="adjustmentDeleteBackdrop"></div>
+				<div class="coa-edit-modal-panel" role="dialog" aria-modal="true" aria-labelledby="adjustmentDeleteTitle">
+					<div class="coa-edit-modal-header">
+						<h3 id="adjustmentDeleteTitle">Delete adjusting entry</h3>
+						<button type="button" class="coa-edit-modal-close" id="adjustmentDeleteCloseBtn">&times;</button>
+					</div>
+
+					<div class="coa-edit-modal-body">
+						<p id="adjustmentDeleteMessage">Are you sure you want to delete this adjusting entry?</p>
+					</div>
+
+					<div class="coa-edit-modal-footer">
+						<button type="button" class="coa-edit-modal-secondary-btn" id="adjustmentDeleteCancelBtn">Cancel</button>
+						<button type="button" class="coa-edit-modal-primary-btn je-delete-confirm-btn" id="adjustmentDeleteConfirmBtn">Delete adjustment</button>
+					</div>
+				</div>
+			</div>
 		`,
 	);
 };
@@ -139,9 +160,15 @@ control.init = () => {
 
 	const adjustmentModal = document.getElementById("adjustmentModal");
 	const saveBtn = document.getElementById("adjustmentSaveBtn");
+	const deleteModal = document.getElementById("adjustmentDeleteModal");
+	const deleteConfirmBtn = document.getElementById("adjustmentDeleteConfirmBtn");
 
 	const closeAdjustmentModal = () => {
 		adjustmentModal.classList.remove("is-active");
+	};
+
+	const closeDeleteModal = () => {
+		deleteModal.classList.remove("is-active");
 	};
 
 	document.getElementById("adjustmentCloseBtn").addEventListener("click", closeAdjustmentModal);
@@ -197,7 +224,7 @@ control.init = () => {
 				closeAdjustmentModal();
 				loadWorkspaceData();
 			} else {
-				alert(contactForAdjustment.message);
+				alert(formatMessageAmounts(contactForAdjustment.message));
 			}
 		} catch (err) {
 			console.log("Client error: ", err);
@@ -207,6 +234,34 @@ control.init = () => {
 	});
 
 	document.getElementById("addAdjustmentBtn").addEventListener("click", (e) => control.openAdjustmentModal());
+
+	document.getElementById("adjustmentDeleteCloseBtn").addEventListener("click", closeDeleteModal);
+	document.getElementById("adjustmentDeleteCancelBtn").addEventListener("click", closeDeleteModal);
+	document.getElementById("adjustmentDeleteBackdrop").addEventListener("click", closeDeleteModal);
+
+	deleteConfirmBtn.addEventListener("click", async (e) => {
+		const adjustment = {
+			BusinessID: getBusinessId(),
+			AdjustmentID: control.deletingAdjustmentID,
+			DeletedBy: getSetting('creatorName')
+		};
+
+		deleteConfirmBtn.disabled = true;
+		try {
+			const contactForDelete = await ipcRenderer.invoke('delete-adjustment', adjustment);
+			if (!contactForDelete.didFail) {
+				alert("Successfully Deleted Adjusting Entry!");
+				closeDeleteModal();
+				loadWorkspaceData();
+			} else {
+				alert(formatMessageAmounts(contactForDelete.message));
+			}
+		} catch (err) {
+			console.log("Client error: ", err);
+		} finally {
+			deleteConfirmBtn.disabled = false;
+		}
+	});
 
 	const filterButtons = document.querySelectorAll(`#${control.name} .coa-filters button[data-filter]`);
 	filterButtons.forEach((button) => {
@@ -240,7 +295,7 @@ control.openAdjustmentModal = async () => {
 	]);
 	if (!getAccounts) return;
 	if (getEntries.didFail) {
-		alert(getEntries.message);
+		alert(formatMessageAmounts(getEntries.message));
 		return;
 	}
 
@@ -262,6 +317,13 @@ control.openAdjustmentModal = async () => {
 	control.updateLineHistoryButtons();
 	control.applyLinesHeight();
 	document.getElementById("adjustmentModal").classList.add("is-active");
+};
+
+control.openDeleteModal = (entry) => {
+	control.deletingAdjustmentID = entry.AdjustmentID;
+	document.getElementById("adjustmentDeleteMessage").textContent =
+		`Delete ${entry.ReferenceNo} — ${entry.Description}? This will permanently remove the adjusting entry.`;
+	document.getElementById("adjustmentDeleteModal").classList.add("is-active");
 };
 
 control.addAdjustmentLine = (accounts, line = null) => {
@@ -372,9 +434,13 @@ control.renderAdjustmentRows = (entries) => {
 	if (displayedEntries.length === 0) {
 		const tr = document.createElement('tr');
 		const empty_ = document.createElement('td');
+		const action_ = document.createElement('td');
+
 		empty_.colSpan = 6;
 		empty_.textContent = entries.length > 0 ? "No adjustments match the current filters." : "No adjusting entries yet.";
-		tr.appendChild(empty_);
+		action_.className = 'col-action';
+
+		tr.append(empty_, action_);
 		tableBody.appendChild(tr);
 		return;
 	}
@@ -388,6 +454,7 @@ control.renderAdjustmentRows = (entries) => {
 			const type_ = document.createElement('td');
 			const debit_ = document.createElement('td');
 			const credit_ = document.createElement('td');
+			const action_ = document.createElement('td');
 
 			date_.className = 'col-no mono-nums';
 			ref_.className = 'mono-nums';
@@ -403,17 +470,34 @@ control.renderAdjustmentRows = (entries) => {
 			debit_.textContent = line.Debit > 0 ? formatAmount(line.Debit) : "";
 			credit_.textContent = line.Credit > 0 ? formatAmount(line.Credit) : "";
 
-			tr.append(date_, ref_, particulars_, type_, debit_, credit_);
+			action_.className = 'col-action';
+			if (index === 0) {
+				const actionWrap = document.createElement('div');
+				actionWrap.className = 'je-action-buttons';
+
+				const deleteButton = document.createElement('button');
+				deleteButton.type = 'button';
+				deleteButton.className = 'je-delete-btn';
+				deleteButton.textContent = 'Delete';
+				deleteButton.addEventListener('click', () => control.openDeleteModal(entry));
+				actionWrap.appendChild(deleteButton);
+
+				action_.appendChild(actionWrap);
+			}
+
+			tr.append(date_, ref_, particulars_, type_, debit_, credit_, action_);
 			tableBody.appendChild(tr);
 		});
 
 		const noteRow = document.createElement('tr');
 		const noteSpacer = document.createElement('td');
 		const note = document.createElement('td');
+		const noteAction = document.createElement('td');
 		noteRow.className = 'entry-note';
 		note.colSpan = 5;
 		note.textContent = entry.Description;
-		noteRow.append(noteSpacer, note);
+		noteAction.className = 'col-action';
+		noteRow.append(noteSpacer, note, noteAction);
 		tableBody.appendChild(noteRow);
 	}
 };

@@ -1,5 +1,5 @@
 import db_pkg from '../data/database.cjs';
-import { TransactionPayloadSchema, AdjustmentPayloadSchema, JournalEntryVoidSchema, JournalEntryDeleteSchema, BusinessSchema, BusinessDateSchema, AccountEditSchema, BusinessDeleteSchema, AccountAddSchema, AccountsDeleteSchema } from './schemas.js';
+import { TransactionPayloadSchema, AdjustmentPayloadSchema, JournalEntryVoidSchema, JournalEntryDeleteSchema, AdjustmentDeleteSchema, BusinessSchema, BusinessDateSchema, AccountEditSchema, BusinessDeleteSchema, AccountAddSchema, AccountsDeleteSchema } from './schemas.js';
 
 const { db } = db_pkg;
 
@@ -226,6 +226,52 @@ export function createAdjustment(payload) {
     if (error.message.includes('UNIQUE constraint failed')) {
       throw new Error(`Reference number '${referenceNo}' already exists. Reference numbers must be unique.`);
     }
+    throw error;
+  }
+}
+
+/**
+ * Permanently deletes an adjusting entry and its lines.
+ */
+export function deleteAdjustment(payload) {
+  const validation = AdjustmentDeleteSchema.safeParse(payload);
+  if (!validation.success) {
+    throw new Error(`Validation failed: ${validation.error.issues.map(i => i.message).join(', ')}`);
+  }
+
+  const { businessID, adjustmentID, deletedBy } = validation.data;
+
+  const deleteAdjustmentTx = db.transaction(() => {
+    const existingAdjustment = db.prepare(`
+      SELECT * FROM Adjustments WHERE AdjustmentID = ? AND BusinessID = ?
+    `).get(adjustmentID, businessID);
+
+    if (!existingAdjustment) {
+      throw new Error("Adjusting entry not found for this business.");
+    }
+
+    db.prepare(`
+      DELETE FROM Adjustments
+      WHERE AdjustmentID = ? AND BusinessID = ?
+    `).run(adjustmentID, businessID);
+
+    const stmtAudit = db.prepare(`
+      INSERT INTO AuditTrail (TableName, RecordID, Action, OldValue, NewValue, ActionDate, UserName)
+      VALUES ('Adjustments', ?, 'DELETE', ?, NULL, datetime('now'), ?)
+    `);
+    stmtAudit.run(
+      adjustmentID,
+      JSON.stringify({ referenceNo: existingAdjustment.ReferenceNo, adjustmentType: existingAdjustment.AdjustmentType, description: existingAdjustment.Description, status: existingAdjustment.Status }),
+      deletedBy
+    );
+
+    return adjustmentID;
+  });
+
+  try {
+    const deletedAdjustmentID = deleteAdjustmentTx();
+    return { success: true, adjustmentID: deletedAdjustmentID, message: "Adjusting entry deleted successfully." };
+  } catch (error) {
     throw error;
   }
 }

@@ -2,7 +2,7 @@ import db_pkg from './src/data/database.cjs';
 import { app, BrowserWindow, dialog, ipcMain, shell, Menu } from 'electron/main';
 import path from 'path';
 import fs from 'fs/promises';
-import { createJournalEntry, createAdjustment, voidJournalEntry, deleteJournalEntry, createBusiness, changeBusinessDate, editAccount, deleteBusiness, createAccount, deleteAccounts } from './src/logic/writesToDb.js';
+import { createJournalEntry, createAdjustment, voidJournalEntry, deleteJournalEntry, deleteAdjustment, createBusiness, changeBusinessDate, editAccount, deleteBusiness, createAccount, deleteAccounts } from './src/logic/writesToDb.js';
 import { getAllBusiness, getAccounts, getJournalEntries, getPostedJournalLines, getAdjustments, getPostedAdjustmentLines } from './src/logic/readsFromDb.js';
 import { isNumericString } from './src/logic/utilities.js';
 import { windowRibbon } from './config.js';
@@ -388,6 +388,21 @@ ipcMain.handle('add-adjustment', (event, adjustment) => {
     };
 
     const result = createAdjustment(adjustmentPayload);
+    return { didFail: false, message: result };
+  } catch (error) {
+    return { didFail: true, message: error.message };
+  }
+});
+
+ipcMain.handle('delete-adjustment', (event, adjustment) => {
+  try {
+    const deletePayload = {
+      businessID: Number(adjustment.BusinessID),
+      adjustmentID: Number(adjustment.AdjustmentID),
+      deletedBy: adjustment.DeletedBy || 'System'
+    };
+
+    const result = deleteAdjustment(deletePayload);
     return { didFail: false, message: result };
   } catch (error) {
     return { didFail: true, message: error.message };
