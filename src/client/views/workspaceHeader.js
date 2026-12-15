@@ -9,8 +9,8 @@ const SUBNAV_ITEMS = [
 	{ name: 'ajtb', label: 'AJTB' },
 	{ name: 'income-statement', label: 'Income Statement' },
 	{ name: 'balance-sheet', label: 'Balance sheet' },
-	{ name: 'closing-entries', label: 'Closing entries' },
-	{ name: 'pcbt', label: 'PCBT' },
+	//{ name: 'closing-entries', label: 'Closing entries' },
+	//{ name: 'pcbt', label: 'PCBT' },
 	{ name: 'worksheet', label: 'Worksheet' },
 ];
 
