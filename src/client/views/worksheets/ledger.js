@@ -125,7 +125,7 @@ control.exportLedger = async () => {
 		return;
 	}
 
-	const rows = [['Date', 'Ref. no.', 'Account code', 'Account title', 'Description', 'Debit', 'Credit', 'Balance']];
+	const rows = [['Date', 'Account code', 'Account title', 'Description', 'Debit', 'Credit', 'Balance']];
 
 	for (const account of accounts) {
 		let running = 0;
@@ -133,7 +133,6 @@ control.exportLedger = async () => {
 			running += line.Debit - line.Credit;
 			rows.push([
 				line.EntryDate,
-				line.ReferenceNo || "",
 				account.accountCode,
 				account.accountName,
 				line.Description,
@@ -206,7 +205,7 @@ control.renderLedger = () => {
 		table.className = 'coa-table';
 		title.textContent = `${account.accountCode} — ${account.accountName} (${account.accountType})`;
 
-		for (const label of ['Date', 'Ref. no.', 'Description', 'Debit', 'Credit', 'Balance']) {
+		for (const label of ['Date', 'Description', 'Debit', 'Credit', 'Balance']) {
 			const th = document.createElement('th');
 			if (label === 'Date') th.className = 'col-no';
 			if (label === 'Description') th.className = 'col-title';
@@ -219,7 +218,6 @@ control.renderLedger = () => {
 		for (const line of account.lines) {
 			const tr = document.createElement('tr');
 			const date_ = document.createElement('td');
-			const ref_ = document.createElement('td');
 			const description_ = document.createElement('td');
 			const debit_ = document.createElement('td');
 			const credit_ = document.createElement('td');
@@ -229,7 +227,6 @@ control.renderLedger = () => {
 			const displayedBalance = displayBalance(account, running);
 
 			date_.className = 'col-no mono-nums';
-			ref_.className = 'tabular-nums';
 			description_.className = 'col-title';
 			debit_.className = 'text-right mono-nums';
 			credit_.className = 'text-right mono-nums';
@@ -240,13 +237,12 @@ control.renderLedger = () => {
 			}
 
 			date_.textContent = formatDate(line.EntryDate);
-			ref_.textContent = line.ReferenceNo || "";
 			description_.textContent = line.Description;
 			debit_.textContent = line.Debit > 0 ? formatAmount(line.Debit) : "";
 			credit_.textContent = line.Credit > 0 ? formatAmount(line.Credit) : "";
 			balance_.textContent = formatAmount(displayedBalance);
 
-			tr.append(date_, ref_, description_, debit_, credit_, balance_);
+			tr.append(date_, description_, debit_, credit_, balance_);
 			tbody.appendChild(tr);
 		}
 
