@@ -17,6 +17,7 @@ control.render = () => {
 				<div>
 					<h2>Accounting Worksheet</h2>
 					<p class="coa-subtitle">${getBusinessName() || "Business"}</p>
+					<p class="coa-balance-status" id="worksheetBalanceStatus"></p>
 				</div>
 				<div class="coa-actions">
 					<button type="button" class="coa-secondary-btn" id="printWorksheetBtn">Print Worksheet</button>
@@ -155,6 +156,7 @@ control.renderWorksheet = () => {
 	tableBody.innerHTML = "";
 	control.updateSubtitle();
 
+	const balanceStatus = document.getElementById("worksheetBalanceStatus");
 	if (control.rows.length === 0) {
 		const tr = document.createElement('tr');
 		const empty_ = document.createElement('td');
@@ -162,6 +164,10 @@ control.renderWorksheet = () => {
 		empty_.textContent = "No posted journal or adjusting entries yet.";
 		tr.appendChild(empty_);
 		tableBody.appendChild(tr);
+		if (balanceStatus) {
+			balanceStatus.textContent = "";
+			balanceStatus.classList.remove('is-balanced', 'is-not-balanced');
+		}
 		return;
 	}
 
@@ -252,6 +258,25 @@ control.renderWorksheet = () => {
 		grandTotalRow.appendChild(td);
 	});
 	tableBody.appendChild(grandTotalRow);
+
+	const isBalanced =
+		totals.ujDr === totals.ujCr &&
+		totals.adjDr === totals.adjCr &&
+		totals.ajDr === totals.ajCr &&
+		isDrTotal === isCrTotal &&
+		bsDrTotal === bsCrTotal &&
+		isDrTotal === bsDrTotal;
+
+	if (balanceStatus) {
+		balanceStatus.textContent = isBalanced ? 'Balanced' : 'Not balanced';
+		balanceStatus.classList.toggle('is-not-balanced', !isBalanced);
+		balanceStatus.classList.toggle('is-balanced', isBalanced);
+	}
+
+	if (!isBalanced) {
+		totalRow.classList.add('is-not-balanced');
+		grandTotalRow.classList.add('is-not-balanced');
+	}
 };
 
 control.exportWorksheet = async () => {

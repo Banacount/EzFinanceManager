@@ -15,6 +15,7 @@ control.render = () => {
 				<div>
 					<h2>Unadjusted Trial Balance (UJBT)</h2>
 					<p class="coa-subtitle">Trial balance · As of Jan 31, 2026</p>
+					<p class="coa-balance-status" id="ujbtBalanceStatus"></p>
 				</div>
 				<div class="coa-actions">
 					<button type="button" class="coa-secondary-btn" id="printUjbtBtn">Print UJBT</button>
@@ -64,6 +65,7 @@ control.renderTrialBalance = () => {
 	control.updateSubtitle();
 
 	const accounts = groupAccountLines(control.lines);
+	const balanceStatus = document.getElementById("ujbtBalanceStatus");
 	if (accounts.length === 0) {
 		const tr = document.createElement('tr');
 		const empty_ = document.createElement('td');
@@ -71,6 +73,10 @@ control.renderTrialBalance = () => {
 		empty_.textContent = "No posted journal entries yet.";
 		tr.appendChild(empty_);
 		tableBody.appendChild(tr);
+		if (balanceStatus) {
+			balanceStatus.textContent = "";
+			balanceStatus.classList.remove('is-balanced', 'is-not-balanced');
+		}
 		return;
 	}
 
@@ -110,14 +116,24 @@ control.renderTrialBalance = () => {
 	const totalTitle = document.createElement('td');
 	const totalDebit_ = document.createElement('td');
 	const totalCredit_ = document.createElement('td');
+	const isBalanced = totalDebit === totalCredit;
 
 	totalRow.className = 'total-row';
+	if (!isBalanced) {
+		totalRow.classList.add('is-not-balanced');
+	}
 	totalTitle.className = 'col-title';
 	totalDebit_.className = 'text-right mono-nums';
 	totalCredit_.className = 'text-right mono-nums';
 	totalTitle.textContent = 'Total';
 	totalDebit_.textContent = formatAmount(totalDebit);
 	totalCredit_.textContent = formatAmount(totalCredit);
+
+	if (balanceStatus) {
+		balanceStatus.textContent = isBalanced ? 'Balanced' : 'Not balanced';
+		balanceStatus.classList.toggle('is-not-balanced', !isBalanced);
+		balanceStatus.classList.toggle('is-balanced', isBalanced);
+	}
 
 	totalRow.append(totalSpacer, totalTitle, totalDebit_, totalCredit_);
 	tableBody.appendChild(totalRow);

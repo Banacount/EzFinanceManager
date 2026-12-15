@@ -15,6 +15,7 @@ control.render = () => {
 				<div>
 					<h2>Balance Sheet</h2>
 					<p class="coa-subtitle">${getBusinessName() || 'Business'}</p>
+					<p class="coa-balance-status" id="balanceSheetBalanceStatus"></p>
 				</div>
 				<div class="coa-actions">
 					<button type="button" class="coa-secondary-btn" id="printBalanceSheetBtn">Export PDF</button>
@@ -118,7 +119,29 @@ control.renderBalanceSheet = () => {
 		addRow(account.accountName, account.balance);
 	}
 	addRow("Total Owner's Equity", totalOwnerEquity);
-	addRow("Total Liabilities & Owner's Equity", totalLiabilities + totalOwnerEquity, 'total-row');
+
+	const totalLiabilitiesAndEquity = totalLiabilities + totalOwnerEquity;
+	const isBalanced = totalAssets === totalLiabilitiesAndEquity;
+	const balanceStatus = document.getElementById("balanceSheetBalanceStatus");
+	if (balanceStatus) {
+		balanceStatus.textContent = isBalanced ? 'Balanced' : 'Not balanced';
+		balanceStatus.classList.toggle('is-not-balanced', !isBalanced);
+		balanceStatus.classList.toggle('is-balanced', isBalanced);
+	}
+
+	const totalRow = document.createElement('tr');
+	const title_ = document.createElement('td');
+	const amount_ = document.createElement('td');
+	totalRow.className = 'total-row';
+	if (!isBalanced) {
+		totalRow.classList.add('is-not-balanced');
+	}
+	title_.className = 'col-title';
+	amount_.className = 'text-right mono-nums';
+	title_.textContent = "Total Liabilities & Owner's Equity";
+	amount_.textContent = formatAmount(totalLiabilitiesAndEquity);
+	totalRow.append(title_, amount_);
+	tableBody.appendChild(totalRow);
 };
 
 export default control;

@@ -15,6 +15,7 @@ control.render = () => {
 				<div>
 					<h2>Post-Closing Trial Balance (PCBT)</h2>
 					<p class="coa-subtitle">${getBusinessName() || 'Business'}</p>
+					<p class="coa-balance-status" id="pcbtBalanceStatus"></p>
 				</div>
 				<div class="coa-actions">
 					<button type="button" class="coa-secondary-btn" id="printPcbtBtn">Print PCBT</button>
@@ -64,6 +65,7 @@ control.renderPostClosingTrialBalance = () => {
 	tableBody.innerHTML = "";
 	control.updateSubtitle();
 
+	const balanceStatus = document.getElementById("pcbtBalanceStatus");
 	if (control.accounts.length === 0) {
 		const tr = document.createElement('tr');
 		const empty_ = document.createElement('td');
@@ -71,6 +73,10 @@ control.renderPostClosingTrialBalance = () => {
 		empty_.textContent = "No post-closing balances yet.";
 		tr.appendChild(empty_);
 		tableBody.appendChild(tr);
+		if (balanceStatus) {
+			balanceStatus.textContent = "";
+			balanceStatus.classList.remove('is-balanced', 'is-not-balanced');
+		}
 		return;
 	}
 
@@ -120,14 +126,24 @@ control.renderPostClosingTrialBalance = () => {
 	const totalTitle = document.createElement('td');
 	const totalDebit_ = document.createElement('td');
 	const totalCredit_ = document.createElement('td');
+	const isBalanced = totalDebit === totalCredit;
 
 	totalRow.className = 'total-row';
+	if (!isBalanced) {
+		totalRow.classList.add('is-not-balanced');
+	}
 	totalTitle.className = 'col-title';
 	totalDebit_.className = 'text-right mono-nums';
 	totalCredit_.className = 'text-right mono-nums';
 	totalTitle.textContent = 'Total';
 	totalDebit_.textContent = formatAmount(totalDebit);
 	totalCredit_.textContent = formatAmount(totalCredit);
+
+	if (balanceStatus) {
+		balanceStatus.textContent = isBalanced ? 'Balanced' : 'Not balanced';
+		balanceStatus.classList.toggle('is-not-balanced', !isBalanced);
+		balanceStatus.classList.toggle('is-balanced', isBalanced);
+	}
 
 	totalRow.append(totalSpacer, totalTitle, totalDebit_, totalCredit_);
 	tableBody.appendChild(totalRow);

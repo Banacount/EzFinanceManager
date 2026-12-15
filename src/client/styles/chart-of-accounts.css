@@ -515,7 +515,7 @@
 
 .workspace-container .content #ledgerReport .t-account-entry {
 	display: grid;
-	grid-template-columns: 5.5rem 1fr auto;
+	grid-template-columns: 5.5rem 4.5rem 1fr auto;
 	gap: 0.5rem;
 	align-items: baseline;
 	padding: 0.25rem 0;
@@ -523,7 +523,7 @@
 }
 
 .workspace-container .content #ledgerReport .t-account-column.credit .t-account-entry {
-	grid-template-columns: auto 1fr 5.5rem;
+	grid-template-columns: auto 1fr 4.5rem 5.5rem;
 }
 
 .workspace-container .content #ledgerReport .t-account-date {
@@ -532,6 +532,16 @@
 }
 
 .workspace-container .content #ledgerReport .t-account-column.credit .t-account-date {
+	text-align: right;
+}
+
+.workspace-container .content #ledgerReport .t-account-ref {
+	font-size: 0.75rem;
+	color: var(--fg-color-3);
+	overflow-wrap: anywhere;
+}
+
+.workspace-container .content #ledgerReport .t-account-column.credit .t-account-ref {
 	text-align: right;
 }
 
@@ -568,6 +578,21 @@
 }
 
 .workspace-container .content #ledgerReport .is-credit-over-debit {
+	color: var(--danger-color);
+}
+
+.workspace-container .content .coa-balance-status {
+	margin-top: 0.35rem;
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: var(--fg-color-3);
+}
+
+.workspace-container .content .coa-balance-status.is-not-balanced {
+	color: var(--danger-color);
+}
+
+.workspace-container .content .coa-table-wrap .coa-table tr.total-row.is-not-balanced td {
 	color: var(--danger-color);
 }
 
