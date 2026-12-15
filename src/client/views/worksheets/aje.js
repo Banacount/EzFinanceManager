@@ -12,8 +12,24 @@ control.entries = null;
 control.activeFilter = '';
 control.activeSearch = '';
 control.modalAccounts = [];
+control.lineUndoStack = [];
+control.lineRedoStack = [];
+control.linesHeight = 16;
 
 const toCentavos = (value) => Math.round(Number(value || 0) * 100);
+
+const generateAdjustmentReferenceNumber = (entries) => {
+	const prefix = `AJE-${getBusinessId()}-`;
+	const highestSequence = (entries || []).reduce((highest, entry) => {
+		const reference = String(entry.ReferenceNo || '');
+		if (!reference.startsWith(prefix)) return highest;
+
+		const sequence = Number(reference.slice(prefix.length));
+		return Number.isFinite(sequence) ? Math.max(highest, sequence) : highest;
+	}, 0);
+
+	return `${prefix}${String(highestSequence + 1).padStart(4, '0')}`;
+};
 
 control.render = () => {
 	return renderWorkspaceLayout(
@@ -68,7 +84,10 @@ control.render = () => {
 						</div>
 						<div class="coa-edit-modal-field">
 							<label for="adjustmentReferenceInput">Reference no.</label>
-							<input type="text" id="adjustmentReferenceInput">
+							<div class="je-reference-field">
+								<input type="text" id="adjustmentReferenceInput">
+								<button type="button" class="je-history-btn" id="autoAdjustmentReferenceBtn">Auto</button>
+							</div>
 						</div>
 						<div class="coa-edit-modal-field">
 							<label for="adjustmentTypeInput">Type</label>
@@ -93,7 +112,16 @@ control.render = () => {
 							<span>Credit</span>
 						</div>
 						<div id="adjustmentLines"></div>
-						<button type="button" class="je-add-line-btn" id="addAdjustmentLineBtn">Add line +</button>
+						<div class="je-line-actions">
+							<button type="button" class="je-add-line-btn" id="addAdjustmentLineBtn">Add line +</button>
+							<button type="button" class="je-history-btn" id="undoAdjustmentLineBtn" disabled>Undo</button>
+							<button type="button" class="je-history-btn" id="redoAdjustmentLineBtn" disabled>Redo</button>
+							<label class="je-lines-height-control" for="adjustmentLinesHeightInput">
+								<span>Lines height</span>
+								<input type="range" id="adjustmentLinesHeightInput" min="8" max="28" step="1" value="16">
+								<span class="je-lines-height-value" id="adjustmentLinesHeightValue">16rem</span>
+							</label>
+						</div>
 					</div>
 
 					<div class="coa-edit-modal-footer">
@@ -119,7 +147,31 @@ control.init = () => {
 	document.getElementById("adjustmentCloseBtn").addEventListener("click", closeAdjustmentModal);
 	document.getElementById("adjustmentCancelBtn").addEventListener("click", closeAdjustmentModal);
 	document.getElementById("adjustmentBackdrop").addEventListener("click", closeAdjustmentModal);
-	document.getElementById("addAdjustmentLineBtn").addEventListener("click", (e) => control.addAdjustmentLine(control.modalAccounts));
+	document.getElementById("addAdjustmentLineBtn").addEventListener("click", (e) => {
+		control.lineUndoStack.push(control.captureAdjustmentLines());
+		control.lineRedoStack = [];
+		control.addAdjustmentLine(control.modalAccounts);
+		control.updateLineHistoryButtons();
+	});
+	document.getElementById("undoAdjustmentLineBtn").addEventListener("click", (e) => control.undoAdjustmentLine());
+	document.getElementById("redoAdjustmentLineBtn").addEventListener("click", (e) => control.redoAdjustmentLine());
+	document.getElementById("adjustmentLinesHeightInput").addEventListener("input", (e) => {
+		control.linesHeight = Number(e.target.value);
+		control.applyLinesHeight();
+	});
+	document.getElementById("autoAdjustmentReferenceBtn").addEventListener("click", (e) => {
+		document.getElementById("adjustmentReferenceInput").value = generateAdjustmentReferenceNumber(control.entries);
+	});
+
+	document.addEventListener("keydown", (e) => {
+		if (!adjustmentModal.classList.contains("is-active")) return;
+		if (!e.ctrlKey || e.key.toLowerCase() !== 'z') return;
+		if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+
+		e.preventDefault();
+		if (e.shiftKey) control.redoAdjustmentLine();
+		else control.undoAdjustmentLine();
+	});
 
 	saveBtn.addEventListener("click", async (e) => {
 		const lineRows = document.querySelectorAll("#adjustmentLines .je-line");
@@ -182,23 +234,37 @@ control.updateSubtitle = () => {
 control.openAdjustmentModal = async () => {
 	if (getBusinessId() < 0) return;
 
-	const getAccounts = await fetchAccounts();
+	const [getAccounts, getEntries] = await Promise.all([
+		fetchAccounts(),
+		ipcRenderer.invoke('get-adjustments', getBusinessId())
+	]);
 	if (!getAccounts) return;
+	if (getEntries.didFail) {
+		alert(getEntries.message);
+		return;
+	}
 
 	control.modalAccounts = getAccounts;
+	control.entries = getEntries.message;
+	control.renderAdjustmentRows(control.entries);
+
 	document.getElementById("adjustmentDateInput").value = new Date().toISOString().slice(0, 10);
-	document.getElementById("adjustmentReferenceInput").value = "";
+	document.getElementById("adjustmentReferenceInput").value = generateAdjustmentReferenceNumber(control.entries);
 	document.getElementById("adjustmentTypeInput").value = "Deferral";
 	document.getElementById("adjustmentDescriptionInput").value = "";
 	document.getElementById("adjustmentCreatedByInput").value = getSetting('creatorName');
 	document.getElementById("adjustmentLines").innerHTML = "";
+	control.lineUndoStack = [];
+	control.lineRedoStack = [];
 
 	control.addAdjustmentLine(control.modalAccounts);
 	control.addAdjustmentLine(control.modalAccounts);
+	control.updateLineHistoryButtons();
+	control.applyLinesHeight();
 	document.getElementById("adjustmentModal").classList.add("is-active");
 };
 
-control.addAdjustmentLine = (accounts) => {
+control.addAdjustmentLine = (accounts, line = null) => {
 	const lineContainer = document.getElementById("adjustmentLines");
 	if (!accounts) return;
 
@@ -228,8 +294,53 @@ control.addAdjustmentLine = (accounts) => {
 		accountSelect.appendChild(option);
 	}
 
+	if (line) {
+		accountSelect.value = line.accountID;
+		debitInput.value = line.debit;
+		creditInput.value = line.credit;
+	}
+
 	lineRow.append(accountSelect, debitInput, creditInput);
 	lineContainer.appendChild(lineRow);
+};
+
+control.captureAdjustmentLines = () => Array.from(document.querySelectorAll("#adjustmentLines .je-line")).map((row) => ({
+	accountID: row.querySelector('select').value,
+	debit: row.querySelector('.je-debit-input').value,
+	credit: row.querySelector('.je-credit-input').value
+}));
+
+control.restoreAdjustmentLines = (lines) => {
+	document.getElementById("adjustmentLines").innerHTML = "";
+	for (const line of lines) {
+		control.addAdjustmentLine(control.modalAccounts, line);
+	}
+	control.updateLineHistoryButtons();
+};
+
+control.undoAdjustmentLine = () => {
+	if (control.lineUndoStack.length === 0) return;
+
+	control.lineRedoStack.push(control.captureAdjustmentLines());
+	control.restoreAdjustmentLines(control.lineUndoStack.pop());
+};
+
+control.redoAdjustmentLine = () => {
+	if (control.lineRedoStack.length === 0) return;
+
+	control.lineUndoStack.push(control.captureAdjustmentLines());
+	control.restoreAdjustmentLines(control.lineRedoStack.pop());
+};
+
+control.updateLineHistoryButtons = () => {
+	document.getElementById("undoAdjustmentLineBtn").disabled = control.lineUndoStack.length === 0;
+	document.getElementById("redoAdjustmentLineBtn").disabled = control.lineRedoStack.length === 0;
+};
+
+control.applyLinesHeight = () => {
+	document.getElementById("adjustmentLines").style.setProperty('--je-lines-height', `${control.linesHeight}rem`);
+	document.getElementById("adjustmentLinesHeightInput").value = control.linesHeight;
+	document.getElementById("adjustmentLinesHeightValue").textContent = `${control.linesHeight}rem`;
 };
 
 control.fetchAdjustments = async () => {

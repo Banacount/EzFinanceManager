@@ -32,7 +32,7 @@ export function formatDate(dateString) {
 export async function fetchAccounts() {
 	if (getBusinessId() < 0) return null;
 
-	const getAccounts = await ipcRenderer.invoke('get-accounts', getBusinessId());
+	const getAccounts = await ipcRenderer.invoke('get-all-accounts', getBusinessId());
 	if (getAccounts.didFail) return null;
 
 	return getAccounts.message;

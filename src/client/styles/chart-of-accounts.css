@@ -838,7 +838,8 @@
 	color: var(--fg-color-3);
 }
 
-#journalEntryLines {
+#journalEntryLines,
+#adjustmentLines {
 	height: var(--je-lines-height, 16rem);
 	overflow-y: auto;
 	padding-right: 0.25rem;
