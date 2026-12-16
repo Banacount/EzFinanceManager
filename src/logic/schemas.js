@@ -27,7 +27,7 @@ export const AdjustmentPayloadSchema = z.object({
   businessID: z.number().int().positive("Invalid Business ID"),
   adjustmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format"),
   referenceNo: z.string().min(1, "Reference number is required"),
-  adjustmentType: z.enum(['Deferral', 'Accrual', 'Depreciation']),
+  adjustmentType: z.enum(['Deferral', 'Accrual', 'Depreciation', 'Other']),
   description: z.string().min(1, "Description is required"),
   createdBy: z.string().min(1, "Creator username is required"),
   status: z.enum(['DRAFT', 'POSTED']).default('POSTED'),

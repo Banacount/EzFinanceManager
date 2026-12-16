@@ -52,6 +52,7 @@ control.render = () => {
 				<button type="button" data-filter="Deferral">Deferrals</button>
 				<button type="button" data-filter="Accrual">Accruals</button>
 				<button type="button" data-filter="Depreciation">Depreciation</button>
+				<button type="button" data-filter="Other">Other</button>
 			</div>
 
 			<div class="coa-table-wrap">
@@ -97,6 +98,7 @@ control.render = () => {
 								<option value="Deferral">Deferral</option>
 								<option value="Accrual">Accrual</option>
 								<option value="Depreciation">Depreciation</option>
+								<option value="Other">Other</option>
 							</select>
 						</div>
 						<div class="coa-edit-modal-field">
