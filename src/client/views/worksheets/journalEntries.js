@@ -2,7 +2,7 @@ import { getBusinessId, getBusinessName, getBusinessPeriodEnd, getBusinessPeriod
 import { getSetting } from '../../settings.js';
 import { loadWorkspaceData } from '../businessMenu.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { formatAmount, formatDate, formatMessageAmounts, printReport } from './reportData.js';
+import { bindAmountInput, formatAmount, formatAmountInput, formatDate, formatMessageAmounts, parseAmountInput, printReport } from './reportData.js';
 const { ipcRenderer } = require('electron');
 
 const control = {};
@@ -19,7 +19,7 @@ control.voidingEntryID = null;
 control.deletingEntryID = null;
 control.linesHeight = 16;
 
-const toCentavos = (value) => Math.round(Number(value || 0) * 100);
+const toCentavos = (value) => Math.round(Number(parseAmountInput(value) || 0) * 100);
 
 const generateJournalEntryNumber = (entries) => {
 	const prefix = `JE-${getBusinessId()}-`;
@@ -442,14 +442,14 @@ control.addJournalLine = (accounts, lineValues) => {
 	debitInput.className = 'je-debit-input';
 	creditInput.className = 'je-credit-input';
 
-	debitInput.type = 'number';
-	creditInput.type = 'number';
-	debitInput.min = '0';
-	creditInput.min = '0';
-	debitInput.step = '0.01';
-	creditInput.step = '0.01';
+	debitInput.type = 'text';
+	creditInput.type = 'text';
+	debitInput.inputMode = 'decimal';
+	creditInput.inputMode = 'decimal';
 	debitInput.placeholder = 'Debit';
 	creditInput.placeholder = 'Credit';
+	bindAmountInput(debitInput);
+	bindAmountInput(creditInput);
 
 	for (const account of accounts) {
 		const option = document.createElement('option');
@@ -460,8 +460,8 @@ control.addJournalLine = (accounts, lineValues) => {
 
 	if (lineValues) {
 		accountSelect.value = lineValues.accountID;
-		debitInput.value = lineValues.debit;
-		creditInput.value = lineValues.credit;
+		debitInput.value = formatAmountInput(lineValues.debit);
+		creditInput.value = formatAmountInput(lineValues.credit);
 	}
 
 	lineRow.append(accountSelect, debitInput, creditInput);

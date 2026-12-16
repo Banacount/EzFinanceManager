@@ -35,6 +35,62 @@ export function formatMessageAmounts(message) {
 		(match, debits, credits) => `Total debits (${formatAmount(Number(debits))}) must equal total credits (${formatAmount(Number(credits))})`);
 }
 
+export function parseAmountInput(value) {
+	return String(value ?? '').replace(/,/g, '').trim();
+}
+
+export function formatAmountInput(value) {
+	const raw = parseAmountInput(value);
+	if (raw === '') return '';
+	if (raw === '.') return '0.';
+
+	const isNegative = raw.startsWith('-');
+	const unsigned = isNegative ? raw.slice(1) : raw;
+	if (!/^\d*\.?\d*$/.test(unsigned)) return String(value ?? '');
+
+	const [integerPart = '', decimalPart] = unsigned.split('.');
+	const digitsOnly = integerPart.replace(/^0+(?=\d)/, '');
+	const safeInteger = digitsOnly === '' ? '0' : digitsOnly;
+	const formattedInteger = safeInteger.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+	const sign = isNegative ? '-' : '';
+
+	return decimalPart !== undefined ? `${sign}${formattedInteger}.${decimalPart}` : `${sign}${formattedInteger}`;
+}
+
+export function bindAmountInput(input) {
+	input.addEventListener('input', () => {
+		const oldValue = input.value;
+		const caret = input.selectionStart ?? oldValue.length;
+		const digitsBeforeCaret = oldValue.slice(0, caret).replace(/[^0-9.-]/g, '').length;
+
+		let raw = oldValue.replace(/,/g, '').replace(/[^0-9.]/g, '');
+		const parts = raw.split('.');
+		if (parts.length > 2) raw = `${parts[0]}.${parts.slice(1).join('')}`;
+
+		const formatted = formatAmountInput(raw);
+		if (formatted === oldValue) return;
+		input.value = formatted;
+
+		let pos = 0;
+		let digitsSeen = 0;
+		while (pos < formatted.length && digitsSeen < digitsBeforeCaret) {
+			if (/[0-9.]/.test(formatted[pos])) digitsSeen++;
+			pos++;
+		}
+		input.setSelectionRange(pos, pos);
+	});
+
+	input.addEventListener('blur', () => {
+		const raw = parseAmountInput(input.value);
+		if (raw === '' || raw === '.' || raw === '0') {
+			input.value = raw === '0' ? '0' : '';
+			return;
+		}
+
+		input.value = formatAmountInput(raw);
+	});
+}
+
 export async function fetchAccounts() {
 	if (getBusinessId() < 0) return null;
 

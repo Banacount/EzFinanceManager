@@ -2,7 +2,7 @@ import { getBusinessId, getBusinessName } from '../../renderer.js';
 import { getSetting } from '../../settings.js';
 import { loadWorkspaceData } from '../businessMenu.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { fetchAccounts, formatAmount, formatDate, formatMessageAmounts } from './reportData.js';
+import { bindAmountInput, fetchAccounts, formatAmount, formatAmountInput, formatDate, formatMessageAmounts, parseAmountInput } from './reportData.js';
 const { ipcRenderer } = require('electron');
 
 const control = {};
@@ -17,7 +17,7 @@ control.lineRedoStack = [];
 control.linesHeight = 16;
 control.deletingAdjustmentID = null;
 
-const toCentavos = (value) => Math.round(Number(value || 0) * 100);
+const toCentavos = (value) => Math.round(Number(parseAmountInput(value) || 0) * 100);
 
 const generateAdjustmentReferenceNumber = (entries) => {
 	const prefix = `AJE-${getBusinessId()}-`;
@@ -340,14 +340,14 @@ control.addAdjustmentLine = (accounts, line = null) => {
 	debitInput.className = 'je-debit-input';
 	creditInput.className = 'je-credit-input';
 
-	debitInput.type = 'number';
-	creditInput.type = 'number';
-	debitInput.min = '0';
-	creditInput.min = '0';
-	debitInput.step = '0.01';
-	creditInput.step = '0.01';
+	debitInput.type = 'text';
+	creditInput.type = 'text';
+	debitInput.inputMode = 'decimal';
+	creditInput.inputMode = 'decimal';
 	debitInput.placeholder = 'Debit';
 	creditInput.placeholder = 'Credit';
+	bindAmountInput(debitInput);
+	bindAmountInput(creditInput);
 
 	for (const account of accounts) {
 		const option = document.createElement('option');
@@ -358,8 +358,8 @@ control.addAdjustmentLine = (accounts, line = null) => {
 
 	if (line) {
 		accountSelect.value = line.accountID;
-		debitInput.value = line.debit;
-		creditInput.value = line.credit;
+		debitInput.value = formatAmountInput(line.debit);
+		creditInput.value = formatAmountInput(line.credit);
 	}
 
 	lineRow.append(accountSelect, debitInput, creditInput);
