@@ -239,7 +239,7 @@ control.renderLedger = () => {
 			credit_.className = 'text-right mono-nums';
 			balance_.className = 'text-right mono-nums';
 
-			if (displayBalance(account, running) < 0) {
+			if (account.normalBalance === 'Debit' ? running < 0 : running > 0) {
 				balance_.classList.add('is-credit-over-debit');
 			}
 
@@ -261,7 +261,7 @@ control.renderLedger = () => {
 		footingLabel.textContent = 'Ending balance';
 		footingLabel.colSpan = 5;
 		footingBalance.className = 'text-right mono-nums';
-		if (signedBalance(account) < 0) {
+		if (account.normalBalance === 'Debit' ? account.credit > account.debit : account.debit > account.credit) {
 			footingBalance.classList.add('is-credit-over-debit');
 		}
 		footingBalance.textContent = formatAmount(signedBalance(account));
@@ -346,7 +346,7 @@ control.renderTAccounts = (accounts, report) => {
 		ending.className = 't-account-ending';
 		endingLabel.className = 't-account-ending-label';
 		endingAmount.className = 't-account-ending-amount mono-nums';
-		if (signedBalance(account) < 0) {
+		if (account.normalBalance === 'Debit' ? account.credit > account.debit : account.debit > account.credit) {
 			endingAmount.classList.add('is-credit-over-debit');
 		}
 		endingLabel.textContent = 'Ending balance';
