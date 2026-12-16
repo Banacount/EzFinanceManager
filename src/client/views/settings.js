@@ -158,6 +158,19 @@ control.render = () => {
 						</table>
 					</div>
 				</div>
+
+				<div class="settings-card">
+					<h2>Security</h2>
+					<p class="settings-card-description">Control authorization for sensitive actions.</p>
+
+					<div class="settings-field">
+						<div>
+							<label for="settingAdminPin">Delete authorization PIN</label>
+							<p>Required when deleting posted/official records. Leave blank to disable authorized posted deletion.</p>
+						</div>
+						<input type="password" id="settingAdminPin" value="${escapeAttribute(settings.adminPin)}" placeholder="Set PIN">
+					</div>
+				</div>
 			</div>
 
 			<div class="settings-footer">
@@ -177,6 +190,7 @@ control.init = () => {
 	const creatorNameInput = document.getElementById("settingCreatorName");
 	const currencySymbolInput = document.getElementById("settingCurrencySymbol");
 	const dateFormatInput = document.getElementById("settingDateFormat");
+	const adminPinInput = document.getElementById("settingAdminPin");
 
 	document.getElementById("settingsBackBtn").addEventListener('click', () => loadPage('main-menu'));
 
@@ -203,6 +217,7 @@ control.init = () => {
 		document.getElementById("settingsPreviewAmount").textContent = formatAmount(125000);
 	});
 	dateFormatInput.addEventListener('change', (e) => setSetting('dateFormat', e.target.value));
+	adminPinInput.addEventListener('input', (e) => setSetting('adminPin', e.target.value));
 
 	document.getElementById("resetSettingsBtn").addEventListener('click', () => {
 		const settings = resetSettings();
@@ -214,6 +229,7 @@ control.init = () => {
 		creatorNameInput.value = settings.creatorName;
 		currencySymbolInput.value = settings.currencySymbol;
 		dateFormatInput.value = settings.dateFormat;
+		adminPinInput.value = settings.adminPin;
 		document.getElementById("settingsPreviewAmount").textContent = formatAmount(125000);
 		alert("Settings restored to defaults.");
 	});

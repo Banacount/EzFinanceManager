@@ -150,8 +150,8 @@ export function deleteJournalEntry(payload) {
       throw new Error("Journal entry not found for this business.");
     }
 
-    if (existingEntry.Status !== 'DRAFT') {
-      throw new Error("Only unposted (draft) journal entries can be deleted.");
+    if (existingEntry.Status !== 'DRAFT' && existingEntry.Status !== 'POSTED') {
+      throw new Error("Only draft or posted journal entries can be deleted.");
     }
 
     db.prepare(`
@@ -334,8 +334,8 @@ export function deleteAdjustment(payload) {
       throw new Error("Adjusting entry not found for this business.");
     }
 
-    if (existingAdjustment.Status !== 'DRAFT') {
-      throw new Error("Only unposted (draft) adjusting entries can be deleted.");
+    if (existingAdjustment.Status !== 'DRAFT' && existingAdjustment.Status !== 'POSTED') {
+      throw new Error("Only draft or posted adjusting entries can be deleted.");
     }
 
     db.prepare(`

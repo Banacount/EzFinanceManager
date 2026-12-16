@@ -16,6 +16,7 @@ control.lineUndoStack = [];
 control.lineRedoStack = [];
 control.linesHeight = 16;
 control.deletingAdjustmentID = null;
+control.deletingAdjustmentStatus = null;
 control.editingAdjustmentID = null;
 
 const toCentavos = (value) => Math.round(Number(parseAmountInput(value) || 0) * 100);
@@ -153,6 +154,10 @@ control.render = () => {
 
 					<div class="coa-edit-modal-body">
 						<p id="adjustmentDeleteMessage">Are you sure you want to delete this adjusting entry?</p>
+						<div class="coa-edit-modal-field" id="adjustmentDeletePinField" style="display: none;">
+							<label for="adjustmentDeletePinInput">Authorization PIN</label>
+							<input type="password" id="adjustmentDeletePinInput" placeholder="Enter admin PIN">
+						</div>
 					</div>
 
 					<div class="coa-edit-modal-footer">
@@ -254,6 +259,19 @@ control.init = () => {
 	document.getElementById("adjustmentDeleteBackdrop").addEventListener("click", closeDeleteModal);
 
 	deleteConfirmBtn.addEventListener("click", async (e) => {
+		if (control.deletingAdjustmentStatus === 'POSTED') {
+			const adminPin = getSetting('adminPin');
+			const enteredPin = document.getElementById("adjustmentDeletePinInput").value;
+			if (!adminPin) {
+				alert("No admin PIN is set. Set a Delete authorization PIN in Settings before deleting posted records.");
+				return;
+			}
+			if (enteredPin !== adminPin) {
+				alert("Invalid authorization PIN.");
+				return;
+			}
+		}
+
 		const adjustment = {
 			BusinessID: getBusinessId(),
 			AdjustmentID: control.deletingAdjustmentID,
@@ -381,8 +399,21 @@ control.openEditAdjustmentModal = async (entry) => {
 
 control.openDeleteModal = (entry) => {
 	control.deletingAdjustmentID = entry.AdjustmentID;
-	document.getElementById("adjustmentDeleteMessage").textContent =
-		`Delete ${entry.ReferenceNo} — ${entry.Description}? This will permanently remove the adjusting entry.`;
+	control.deletingAdjustmentStatus = entry.Status;
+	const pinField = document.getElementById("adjustmentDeletePinField");
+	const pinInput = document.getElementById("adjustmentDeletePinInput");
+	pinInput.value = "";
+
+	if (entry.Status === 'POSTED') {
+		document.getElementById("adjustmentDeleteMessage").textContent =
+			`Authorized delete: ${entry.ReferenceNo} — ${entry.Description} is POSTED. Deleting removes it from records. Enter admin PIN to continue.`;
+		pinField.style.display = 'block';
+	} else {
+		document.getElementById("adjustmentDeleteMessage").textContent =
+			`Delete ${entry.ReferenceNo} — ${entry.Description}? This will permanently remove the adjusting entry.`;
+		pinField.style.display = 'none';
+	}
+
 	document.getElementById("adjustmentDeleteModal").classList.add("is-active");
 };
 
@@ -559,6 +590,13 @@ control.renderAdjustmentRows = (entries) => {
 					badge.className = 'je-posted-badge';
 					badge.textContent = entry.Status || 'POSTED';
 					actionWrap.appendChild(badge);
+
+					const deleteButton = document.createElement('button');
+					deleteButton.type = 'button';
+					deleteButton.className = 'je-delete-btn';
+					deleteButton.textContent = 'Delete';
+					deleteButton.addEventListener('click', () => control.openDeleteModal(entry));
+					actionWrap.appendChild(deleteButton);
 				}
 
 				action_.appendChild(actionWrap);

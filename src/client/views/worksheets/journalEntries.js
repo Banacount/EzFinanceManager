@@ -17,6 +17,7 @@ control.lineUndoStack = [];
 control.lineRedoStack = [];
 control.voidingEntryID = null;
 control.deletingEntryID = null;
+control.deletingEntryStatus = null;
 control.editingEntryID = null;
 control.linesHeight = 16;
 
@@ -211,6 +212,10 @@ control.render = () => {
 
 					<div class="coa-edit-modal-body">
 						<p id="journalDeleteMessage">Are you sure you want to delete this journal entry?</p>
+						<div class="coa-edit-modal-field" id="journalDeletePinField" style="display: none;">
+							<label for="journalDeletePinInput">Authorization PIN</label>
+							<input type="password" id="journalDeletePinInput" placeholder="Enter admin PIN">
+						</div>
 					</div>
 
 					<div class="coa-edit-modal-footer">
@@ -307,6 +312,19 @@ control.init = () => {
 	document.getElementById("journalDeleteBackdrop").addEventListener("click", closeDeleteModal);
 
 	deleteConfirmBtn.addEventListener("click", async (e) => {
+		if (control.deletingEntryStatus === 'POSTED') {
+			const adminPin = getSetting('adminPin');
+			const enteredPin = document.getElementById("journalDeletePinInput").value;
+			if (!adminPin) {
+				alert("No admin PIN is set. Set a Delete authorization PIN in Settings before deleting posted records.");
+				return;
+			}
+			if (enteredPin !== adminPin) {
+				alert("Invalid authorization PIN.");
+				return;
+			}
+		}
+
 		const deleteEntry = {
 			BusinessID: getBusinessId(),
 			EntryID: control.deletingEntryID,
@@ -482,8 +500,21 @@ control.openVoidModal = (entry) => {
 
 control.openDeleteModal = (entry) => {
 	control.deletingEntryID = entry.EntryID;
-	document.getElementById("journalDeleteMessage").textContent =
-		`Delete ${entry.ReferenceNo} — ${entry.Description}? This will permanently remove the journal entry.`;
+	control.deletingEntryStatus = entry.Status;
+	const pinField = document.getElementById("journalDeletePinField");
+	const pinInput = document.getElementById("journalDeletePinInput");
+	pinInput.value = "";
+
+	if (entry.Status === 'POSTED') {
+		document.getElementById("journalDeleteMessage").textContent =
+			`Authorized delete: ${entry.ReferenceNo} — ${entry.Description} is POSTED. Deleting removes it from records. Enter admin PIN to continue.`;
+		pinField.style.display = 'block';
+	} else {
+		document.getElementById("journalDeleteMessage").textContent =
+			`Delete ${entry.ReferenceNo} — ${entry.Description}? This will permanently remove the journal entry.`;
+		pinField.style.display = 'none';
+	}
+
 	document.getElementById("journalDeleteModal").classList.add("is-active");
 };
 
@@ -655,6 +686,13 @@ control.renderEntryRows = (entries) => {
 					voidButton.textContent = 'Void';
 					voidButton.addEventListener('click', () => control.openVoidModal(entry));
 					actionWrap.appendChild(voidButton);
+
+					const deleteButton = document.createElement('button');
+					deleteButton.type = 'button';
+					deleteButton.className = 'je-delete-btn';
+					deleteButton.textContent = 'Delete';
+					deleteButton.addEventListener('click', () => control.openDeleteModal(entry));
+					actionWrap.appendChild(deleteButton);
 				}
 
 				action_.appendChild(actionWrap);
