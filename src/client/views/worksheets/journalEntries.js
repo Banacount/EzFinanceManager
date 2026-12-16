@@ -17,6 +17,7 @@ control.lineUndoStack = [];
 control.lineRedoStack = [];
 control.voidingEntryID = null;
 control.deletingEntryID = null;
+control.editingEntryID = null;
 control.linesHeight = 16;
 
 const toCentavos = (value) => Math.round(Number(parseAmountInput(value) || 0) * 100);
@@ -143,6 +144,13 @@ control.render = () => {
 						<div class="coa-edit-modal-field">
 							<label for="entryDescriptionInput">Description</label>
 							<input type="text" id="entryDescriptionInput">
+						</div>
+						<div class="coa-edit-modal-field">
+							<label for="entryStatusInput">Status</label>
+							<select id="entryStatusInput">
+								<option value="DRAFT">Draft (Unposted)</option>
+								<option value="POSTED">Posted</option>
+							</select>
 						</div>
 						<div class="coa-edit-modal-field">
 							<label for="entryCreatedByInput">Created by (for logging purposes)</label>
@@ -324,12 +332,16 @@ control.init = () => {
 
 	saveBtn.addEventListener("click", async (e) => {
 		const lineRows = document.querySelectorAll("#journalEntryLines .je-line");
+		const isEditing = control.editingEntryID !== null;
 		const entry = {
 			BusinessID: getBusinessId(),
+			EntryID: control.editingEntryID,
 			EntryDate: document.getElementById("entryDateInput").value,
 			ReferenceNo: document.getElementById("entryReferenceInput").value,
 			Description: document.getElementById("entryDescriptionInput").value,
+			Status: document.getElementById("entryStatusInput").value,
 			CreatedBy: document.getElementById("entryCreatedByInput").value,
+			EditedBy: getSetting('creatorName'),
 			Lines: Array.from(lineRows).map((row) => ({
 				AccountID: row.querySelector('select').value,
 				Debit: toCentavos(row.querySelector('.je-debit-input').value),
@@ -339,9 +351,9 @@ control.init = () => {
 
 		saveBtn.disabled = true;
 		try {
-			const contactForEntry = await ipcRenderer.invoke('add-journal-entry', entry);
+			const contactForEntry = await ipcRenderer.invoke(isEditing ? 'edit-journal-entry' : 'add-journal-entry', entry);
 			if (!contactForEntry.didFail) {
-				alert("Successfully Added Journal Entry!");
+				alert(isEditing ? "Successfully Updated Journal Entry!" : "Successfully Added Journal Entry!");
 				closeEntryModal();
 				loadWorkspaceData();
 			} else {
@@ -396,12 +408,16 @@ control.openJournalEntryModal = async () => {
 		return;
 	}
 
+	control.editingEntryID = null;
 	control.modalAccounts = getAccounts.message;
 	control.entries = getJournal.message;
 	control.renderEntryRows(control.entries);
+	document.getElementById("journalEntryTitle").textContent = "Add journal entry";
+	document.getElementById("journalEntrySaveBtn").textContent = "Save entry";
 	document.getElementById("entryDateInput").value = new Date().toISOString().slice(0, 10);
 	document.getElementById("entryReferenceInput").value = generateJournalEntryNumber(control.entries);
 	document.getElementById("entryDescriptionInput").value = "";
+	document.getElementById("entryStatusInput").value = "DRAFT";
 	document.getElementById("entryCreatedByInput").value = getSetting('creatorName');
 	document.getElementById("journalEntryLines").innerHTML = "";
 	control.lineUndoStack = [];
@@ -409,6 +425,49 @@ control.openJournalEntryModal = async () => {
 
 	control.addJournalLine(control.modalAccounts);
 	control.addJournalLine(control.modalAccounts);
+	control.updateLineHistoryButtons();
+	control.applyLinesHeight();
+	document.getElementById("journalEntryModal").classList.add("is-active");
+};
+
+control.openEditJournalEntryModal = async (entry) => {
+	if (getBusinessId() < 0) return;
+
+	const [getAccounts, getJournal] = await Promise.all([
+		ipcRenderer.invoke('get-all-accounts', getBusinessId()),
+		ipcRenderer.invoke('get-journal-entries', getBusinessId())
+	]);
+	if (getAccounts.didFail) {
+		alert(formatMessageAmounts(getAccounts.message));
+		return;
+	}
+	if (getJournal.didFail) {
+		alert(formatMessageAmounts(getJournal.message));
+		return;
+	}
+
+	control.editingEntryID = entry.EntryID;
+	control.modalAccounts = getAccounts.message;
+	control.entries = getJournal.message;
+	control.renderEntryRows(control.entries);
+	document.getElementById("journalEntryTitle").textContent = "Edit journal entry";
+	document.getElementById("journalEntrySaveBtn").textContent = "Save changes";
+	document.getElementById("entryDateInput").value = String(entry.EntryDate).slice(0, 10);
+	document.getElementById("entryReferenceInput").value = entry.ReferenceNo;
+	document.getElementById("entryDescriptionInput").value = entry.Description;
+	document.getElementById("entryStatusInput").value = entry.Status || 'DRAFT';
+	document.getElementById("entryCreatedByInput").value = entry.CreatedBy || getSetting('creatorName');
+	document.getElementById("journalEntryLines").innerHTML = "";
+	control.lineUndoStack = [];
+	control.lineRedoStack = [];
+
+	for (const line of entry.lines) {
+		control.addJournalLine(control.modalAccounts, {
+			accountID: line.AccountID,
+			debit: line.Debit / 100,
+			credit: line.Credit / 100
+		});
+	}
 	control.updateLineHistoryButtons();
 	control.applyLinesHeight();
 	document.getElementById("journalEntryModal").classList.add("is-active");
@@ -565,11 +624,30 @@ control.renderEntryRows = (entries) => {
 				const actionWrap = document.createElement('div');
 				actionWrap.className = 'je-action-buttons';
 
-				if (isVoided) {
+				if (entry.Status === 'VOIDED') {
 					const badge = document.createElement('span');
 					badge.className = 'je-voided-badge';
 					badge.textContent = 'VOIDED';
 					actionWrap.appendChild(badge);
+				} else if (entry.Status === 'DRAFT') {
+					const badge = document.createElement('span');
+					badge.className = 'je-draft-badge';
+					badge.textContent = 'DRAFT';
+					actionWrap.appendChild(badge);
+
+					const editButton = document.createElement('button');
+					editButton.type = 'button';
+					editButton.className = 'je-edit-btn';
+					editButton.textContent = 'Edit';
+					editButton.addEventListener('click', () => control.openEditJournalEntryModal(entry));
+					actionWrap.appendChild(editButton);
+
+					const deleteButton = document.createElement('button');
+					deleteButton.type = 'button';
+					deleteButton.className = 'je-delete-btn';
+					deleteButton.textContent = 'Delete';
+					deleteButton.addEventListener('click', () => control.openDeleteModal(entry));
+					actionWrap.appendChild(deleteButton);
 				} else {
 					const voidButton = document.createElement('button');
 					voidButton.type = 'button';
@@ -578,13 +656,6 @@ control.renderEntryRows = (entries) => {
 					voidButton.addEventListener('click', () => control.openVoidModal(entry));
 					actionWrap.appendChild(voidButton);
 				}
-
-				const deleteButton = document.createElement('button');
-				deleteButton.type = 'button';
-				deleteButton.className = 'je-delete-btn';
-				deleteButton.textContent = 'Delete';
-				deleteButton.addEventListener('click', () => control.openDeleteModal(entry));
-				actionWrap.appendChild(deleteButton);
 
 				action_.appendChild(actionWrap);
 			}

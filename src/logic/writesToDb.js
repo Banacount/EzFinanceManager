@@ -1,5 +1,5 @@
 import db_pkg from '../data/database.cjs';
-import { TransactionPayloadSchema, AdjustmentPayloadSchema, JournalEntryVoidSchema, JournalEntryDeleteSchema, AdjustmentDeleteSchema, BusinessSchema, BusinessDateSchema, AccountEditSchema, BusinessDeleteSchema, AccountAddSchema, AccountsDeleteSchema } from './schemas.js';
+import { TransactionPayloadSchema, AdjustmentPayloadSchema, JournalEntryVoidSchema, JournalEntryDeleteSchema, JournalEntryEditSchema, AdjustmentDeleteSchema, AdjustmentEditSchema, BusinessSchema, BusinessDateSchema, AccountEditSchema, BusinessDeleteSchema, AccountAddSchema, AccountsDeleteSchema } from './schemas.js';
 
 const { db } = db_pkg;
 
@@ -98,6 +98,10 @@ export function voidJournalEntry(payload) {
       throw new Error("Journal entry is already voided.");
     }
 
+    if (existingEntry.Status !== 'POSTED') {
+      throw new Error("Only posted journal entries can be voided.");
+    }
+
     db.prepare(`
       UPDATE JournalEntries
       SET Status = 'VOIDED'
@@ -146,6 +150,10 @@ export function deleteJournalEntry(payload) {
       throw new Error("Journal entry not found for this business.");
     }
 
+    if (existingEntry.Status !== 'DRAFT') {
+      throw new Error("Only unposted (draft) journal entries can be deleted.");
+    }
+
     db.prepare(`
       DELETE FROM JournalEntries
       WHERE EntryID = ? AND BusinessID = ?
@@ -167,6 +175,82 @@ export function deleteJournalEntry(payload) {
   try {
     const deletedEntryID = deleteEntryTx();
     return { success: true, entryID: deletedEntryID, message: "Journal entry deleted successfully." };
+  } catch (error) {
+    throw error;
+  }
+}
+
+/**
+ * Edits an existing journal entry and replaces its lines.
+ */
+export function editJournalEntry(payload) {
+  const validation = JournalEntryEditSchema.safeParse(payload);
+  if (!validation.success) {
+    throw new Error(`Validation failed: ${validation.error.issues.map(i => i.message).join(', ')}`);
+  }
+
+  const { businessID, entryID, entryDate, referenceNo, description, editedBy, status, lines } = validation.data;
+
+  let totalDebits = 0;
+  let totalCredits = 0;
+  for (const line of lines) {
+    totalDebits += line.debit;
+    totalCredits += line.credit;
+  }
+
+  if (totalDebits !== totalCredits) {
+    throw new Error(`Unbalanced Entry Error: Total debits (${totalDebits}) must equal total credits (${totalCredits}).`);
+  }
+
+  const editEntryTx = db.transaction(() => {
+    const existingEntry = db.prepare(`
+      SELECT * FROM JournalEntries WHERE EntryID = ? AND BusinessID = ?
+    `).get(entryID, businessID);
+
+    if (!existingEntry) {
+      throw new Error("Journal entry not found for this business.");
+    }
+
+    if (existingEntry.Status !== 'DRAFT') {
+      throw new Error("Only unposted (draft) journal entries can be edited.");
+    }
+
+    db.prepare(`
+      UPDATE JournalEntries
+      SET EntryDate = ?, ReferenceNo = ?, Description = ?, Status = ?
+      WHERE EntryID = ? AND BusinessID = ?
+    `).run(entryDate, referenceNo, description, status, entryID, businessID);
+
+    db.prepare(`
+      DELETE FROM JournalLines WHERE EntryID = ?
+    `).run(entryID);
+
+    const stmtLine = db.prepare(`
+      INSERT INTO JournalLines (EntryID, JournalNote, AccountID, Debit, Credit)
+      VALUES (?, ?, ?, ?, ?)
+    `);
+
+    for (const line of lines) {
+      stmtLine.run(entryID, line.journalNote, line.accountID, line.debit, line.credit);
+    }
+
+    const stmtAudit = db.prepare(`
+      INSERT INTO AuditTrail (TableName, RecordID, Action, OldValue, NewValue, ActionDate, UserName)
+      VALUES ('JournalEntries', ?, 'UPDATE', ?, ?, datetime('now'), ?)
+    `);
+    stmtAudit.run(
+      entryID,
+      JSON.stringify({ entryDate: existingEntry.EntryDate, referenceNo: existingEntry.ReferenceNo, description: existingEntry.Description, status: existingEntry.Status }),
+      JSON.stringify({ entryDate, referenceNo, description, status, totalDebits }),
+      editedBy
+    );
+
+    return entryID;
+  });
+
+  try {
+    const editedEntryID = editEntryTx();
+    return { success: true, entryID: editedEntryID, message: "Journal entry updated successfully." };
   } catch (error) {
     throw error;
   }
@@ -250,6 +334,10 @@ export function deleteAdjustment(payload) {
       throw new Error("Adjusting entry not found for this business.");
     }
 
+    if (existingAdjustment.Status !== 'DRAFT') {
+      throw new Error("Only unposted (draft) adjusting entries can be deleted.");
+    }
+
     db.prepare(`
       DELETE FROM Adjustments
       WHERE AdjustmentID = ? AND BusinessID = ?
@@ -271,6 +359,82 @@ export function deleteAdjustment(payload) {
   try {
     const deletedAdjustmentID = deleteAdjustmentTx();
     return { success: true, adjustmentID: deletedAdjustmentID, message: "Adjusting entry deleted successfully." };
+  } catch (error) {
+    throw error;
+  }
+}
+
+/**
+ * Edits an existing adjusting entry and replaces its lines.
+ */
+export function editAdjustment(payload) {
+  const validation = AdjustmentEditSchema.safeParse(payload);
+  if (!validation.success) {
+    throw new Error(`Validation failed: ${validation.error.issues.map(i => i.message).join(', ')}`);
+  }
+
+  const { businessID, adjustmentID, adjustmentDate, referenceNo, adjustmentType, description, editedBy, status, lines } = validation.data;
+
+  let totalDebits = 0;
+  let totalCredits = 0;
+  for (const line of lines) {
+    totalDebits += line.debit;
+    totalCredits += line.credit;
+  }
+
+  if (totalDebits !== totalCredits) {
+    throw new Error(`Unbalanced Entry Error: Total debits (${totalDebits}) must equal total credits (${totalCredits}).`);
+  }
+
+  const editAdjustmentTx = db.transaction(() => {
+    const existingAdjustment = db.prepare(`
+      SELECT * FROM Adjustments WHERE AdjustmentID = ? AND BusinessID = ?
+    `).get(adjustmentID, businessID);
+
+    if (!existingAdjustment) {
+      throw new Error("Adjusting entry not found for this business.");
+    }
+
+    if (existingAdjustment.Status !== 'DRAFT') {
+      throw new Error("Only unposted (draft) adjusting entries can be edited.");
+    }
+
+    db.prepare(`
+      UPDATE Adjustments
+      SET AdjustmentDate = ?, ReferenceNo = ?, AdjustmentType = ?, Description = ?, Status = ?
+      WHERE AdjustmentID = ? AND BusinessID = ?
+    `).run(adjustmentDate, referenceNo, adjustmentType, description, status, adjustmentID, businessID);
+
+    db.prepare(`
+      DELETE FROM AdjustmentLines WHERE AdjustmentID = ?
+    `).run(adjustmentID);
+
+    const stmtLine = db.prepare(`
+      INSERT INTO AdjustmentLines (AdjustmentID, AccountID, Debit, Credit)
+      VALUES (?, ?, ?, ?)
+    `);
+
+    for (const line of lines) {
+      stmtLine.run(adjustmentID, line.accountID, line.debit, line.credit);
+    }
+
+    const stmtAudit = db.prepare(`
+      INSERT INTO AuditTrail (TableName, RecordID, Action, OldValue, NewValue, ActionDate, UserName)
+      VALUES ('Adjustments', ?, 'UPDATE', ?, ?, datetime('now'), ?)
+    `);
+    stmtAudit.run(
+      adjustmentID,
+      JSON.stringify({ adjustmentDate: existingAdjustment.AdjustmentDate, referenceNo: existingAdjustment.ReferenceNo, adjustmentType: existingAdjustment.AdjustmentType, description: existingAdjustment.Description, status: existingAdjustment.Status }),
+      JSON.stringify({ adjustmentDate, referenceNo, adjustmentType, description, status, totalDebits }),
+      editedBy
+    );
+
+    return adjustmentID;
+  });
+
+  try {
+    const editedAdjustmentID = editAdjustmentTx();
+    return { success: true, adjustmentID: editedAdjustmentID, message: "Adjusting entry updated successfully." };
   } catch (error) {
     throw error;
   }

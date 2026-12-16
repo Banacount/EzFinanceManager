@@ -38,7 +38,7 @@ const createTableQuery = `
       ReferenceNo TEXT UNIQUE NOT NULL,
       Description TEXT NOT NULL,
       EntryType TEXT NOT NULL DEFAULT 'REGULAR',
-      Status TEXT NOT NULL DEFAULT 'POSTED' CHECK(Status IN ('POSTED', 'VOIDED')),
+      Status TEXT NOT NULL DEFAULT 'DRAFT' CHECK(Status IN ('DRAFT', 'POSTED', 'VOIDED')),
       CreatedAt TEXT NOT NULL,
       CreatedBy TEXT NOT NULL,
       FOREIGN KEY (BusinessID) REFERENCES Business(BusinessID) ON DELETE RESTRICT
@@ -95,7 +95,7 @@ function migrateJournalEntryStatus() {
     SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'JournalEntries'
   `).get()?.sql || '';
 
-  if (tableSql.includes("'VOIDED'")) return;
+  if (tableSql.includes("'DRAFT'")) return;
 
   db.pragma('foreign_keys = OFF');
   try {
@@ -108,16 +108,14 @@ function migrateJournalEntryStatus() {
             ReferenceNo TEXT UNIQUE NOT NULL,
             Description TEXT NOT NULL,
             EntryType TEXT NOT NULL DEFAULT 'REGULAR',
-            Status TEXT NOT NULL DEFAULT 'POSTED' CHECK(Status IN ('POSTED', 'VOIDED')),
+            Status TEXT NOT NULL DEFAULT 'DRAFT' CHECK(Status IN ('DRAFT', 'POSTED', 'VOIDED')),
             CreatedAt TEXT NOT NULL,
             CreatedBy TEXT NOT NULL,
             FOREIGN KEY (BusinessID) REFERENCES Business(BusinessID) ON DELETE RESTRICT
         );
 
         INSERT INTO JournalEntries_StatusMigration (EntryID, BusinessID, EntryDate, ReferenceNo, Description, EntryType, Status, CreatedAt, CreatedBy)
-        SELECT EntryID, BusinessID, EntryDate, ReferenceNo, Description, EntryType,
-          CASE WHEN Status = 'DRAFT' THEN 'POSTED' ELSE Status END,
-          CreatedAt, CreatedBy
+        SELECT EntryID, BusinessID, EntryDate, ReferenceNo, Description, EntryType, Status, CreatedAt, CreatedBy
         FROM JournalEntries;
 
         DROP TABLE JournalEntries;

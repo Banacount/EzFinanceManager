@@ -16,6 +16,7 @@ control.lineUndoStack = [];
 control.lineRedoStack = [];
 control.linesHeight = 16;
 control.deletingAdjustmentID = null;
+control.editingAdjustmentID = null;
 
 const toCentavos = (value) => Math.round(Number(parseAmountInput(value) || 0) * 100);
 
@@ -104,6 +105,13 @@ control.render = () => {
 						<div class="coa-edit-modal-field">
 							<label for="adjustmentDescriptionInput">Description</label>
 							<input type="text" id="adjustmentDescriptionInput">
+						</div>
+						<div class="coa-edit-modal-field">
+							<label for="adjustmentStatusInput">Status</label>
+							<select id="adjustmentStatusInput">
+								<option value="DRAFT">Draft (Unposted)</option>
+								<option value="POSTED">Posted</option>
+							</select>
 						</div>
 						<div class="coa-edit-modal-field">
 							<label for="adjustmentCreatedByInput">Created by</label>
@@ -204,13 +212,17 @@ control.init = () => {
 
 	saveBtn.addEventListener("click", async (e) => {
 		const lineRows = document.querySelectorAll("#adjustmentLines .je-line");
+		const isEditing = control.editingAdjustmentID !== null;
 		const adjustment = {
 			BusinessID: getBusinessId(),
+			AdjustmentID: control.editingAdjustmentID,
 			AdjustmentDate: document.getElementById("adjustmentDateInput").value,
 			ReferenceNo: document.getElementById("adjustmentReferenceInput").value,
 			AdjustmentType: document.getElementById("adjustmentTypeInput").value,
 			Description: document.getElementById("adjustmentDescriptionInput").value,
+			Status: document.getElementById("adjustmentStatusInput").value,
 			CreatedBy: document.getElementById("adjustmentCreatedByInput").value,
+			EditedBy: getSetting('creatorName'),
 			Lines: Array.from(lineRows).map((row) => ({
 				AccountID: row.querySelector('select').value,
 				Debit: toCentavos(row.querySelector('.je-debit-input').value),
@@ -220,9 +232,9 @@ control.init = () => {
 
 		saveBtn.disabled = true;
 		try {
-			const contactForAdjustment = await ipcRenderer.invoke('add-adjustment', adjustment);
+			const contactForAdjustment = await ipcRenderer.invoke(isEditing ? 'edit-adjustment' : 'add-adjustment', adjustment);
 			if (!contactForAdjustment.didFail) {
-				alert("Successfully Added Adjusting Entry!");
+				alert(isEditing ? "Successfully Updated Adjusting Entry!" : "Successfully Added Adjusting Entry!");
 				closeAdjustmentModal();
 				loadWorkspaceData();
 			} else {
@@ -301,14 +313,18 @@ control.openAdjustmentModal = async () => {
 		return;
 	}
 
+	control.editingAdjustmentID = null;
 	control.modalAccounts = getAccounts;
 	control.entries = getEntries.message;
 	control.renderAdjustmentRows(control.entries);
 
+	document.getElementById("adjustmentTitle").textContent = "Add adjusting entry";
+	document.getElementById("adjustmentSaveBtn").textContent = "Save adjustment";
 	document.getElementById("adjustmentDateInput").value = new Date().toISOString().slice(0, 10);
 	document.getElementById("adjustmentReferenceInput").value = generateAdjustmentReferenceNumber(control.entries);
 	document.getElementById("adjustmentTypeInput").value = "Deferral";
 	document.getElementById("adjustmentDescriptionInput").value = "";
+	document.getElementById("adjustmentStatusInput").value = "DRAFT";
 	document.getElementById("adjustmentCreatedByInput").value = getSetting('creatorName');
 	document.getElementById("adjustmentLines").innerHTML = "";
 	control.lineUndoStack = [];
@@ -316,6 +332,48 @@ control.openAdjustmentModal = async () => {
 
 	control.addAdjustmentLine(control.modalAccounts);
 	control.addAdjustmentLine(control.modalAccounts);
+	control.updateLineHistoryButtons();
+	control.applyLinesHeight();
+	document.getElementById("adjustmentModal").classList.add("is-active");
+};
+
+control.openEditAdjustmentModal = async (entry) => {
+	if (getBusinessId() < 0) return;
+
+	const [getAccounts, getEntries] = await Promise.all([
+		fetchAccounts(),
+		ipcRenderer.invoke('get-adjustments', getBusinessId())
+	]);
+	if (!getAccounts) return;
+	if (getEntries.didFail) {
+		alert(formatMessageAmounts(getEntries.message));
+		return;
+	}
+
+	control.editingAdjustmentID = entry.AdjustmentID;
+	control.modalAccounts = getAccounts;
+	control.entries = getEntries.message;
+	control.renderAdjustmentRows(control.entries);
+
+	document.getElementById("adjustmentTitle").textContent = "Edit adjusting entry";
+	document.getElementById("adjustmentSaveBtn").textContent = "Save changes";
+	document.getElementById("adjustmentDateInput").value = String(entry.AdjustmentDate).slice(0, 10);
+	document.getElementById("adjustmentReferenceInput").value = entry.ReferenceNo;
+	document.getElementById("adjustmentTypeInput").value = entry.AdjustmentType;
+	document.getElementById("adjustmentDescriptionInput").value = entry.Description;
+	document.getElementById("adjustmentStatusInput").value = entry.Status || 'DRAFT';
+	document.getElementById("adjustmentCreatedByInput").value = entry.CreatedBy || getSetting('creatorName');
+	document.getElementById("adjustmentLines").innerHTML = "";
+	control.lineUndoStack = [];
+	control.lineRedoStack = [];
+
+	for (const line of entry.lines) {
+		control.addAdjustmentLine(control.modalAccounts, {
+			accountID: line.AccountID,
+			debit: line.Debit / 100,
+			credit: line.Credit / 100
+		});
+	}
 	control.updateLineHistoryButtons();
 	control.applyLinesHeight();
 	document.getElementById("adjustmentModal").classList.add("is-active");
@@ -477,12 +535,31 @@ control.renderAdjustmentRows = (entries) => {
 				const actionWrap = document.createElement('div');
 				actionWrap.className = 'je-action-buttons';
 
-				const deleteButton = document.createElement('button');
-				deleteButton.type = 'button';
-				deleteButton.className = 'je-delete-btn';
-				deleteButton.textContent = 'Delete';
-				deleteButton.addEventListener('click', () => control.openDeleteModal(entry));
-				actionWrap.appendChild(deleteButton);
+				if (entry.Status === 'DRAFT') {
+					const badge = document.createElement('span');
+					badge.className = 'je-draft-badge';
+					badge.textContent = 'DRAFT';
+					actionWrap.appendChild(badge);
+
+					const editButton = document.createElement('button');
+					editButton.type = 'button';
+					editButton.className = 'je-edit-btn';
+					editButton.textContent = 'Edit';
+					editButton.addEventListener('click', () => control.openEditAdjustmentModal(entry));
+					actionWrap.appendChild(editButton);
+
+					const deleteButton = document.createElement('button');
+					deleteButton.type = 'button';
+					deleteButton.className = 'je-delete-btn';
+					deleteButton.textContent = 'Delete';
+					deleteButton.addEventListener('click', () => control.openDeleteModal(entry));
+					actionWrap.appendChild(deleteButton);
+				} else {
+					const badge = document.createElement('span');
+					badge.className = 'je-posted-badge';
+					badge.textContent = entry.Status || 'POSTED';
+					actionWrap.appendChild(badge);
+				}
 
 				action_.appendChild(actionWrap);
 			}

@@ -2,7 +2,7 @@ import db_pkg from './src/data/database.cjs';
 import { app, BrowserWindow, dialog, ipcMain, shell, Menu } from 'electron/main';
 import path from 'path';
 import fs from 'fs/promises';
-import { createJournalEntry, createAdjustment, voidJournalEntry, deleteJournalEntry, deleteAdjustment, createBusiness, changeBusinessDate, editAccount, deleteBusiness, createAccount, deleteAccounts } from './src/logic/writesToDb.js';
+import { createJournalEntry, createAdjustment, voidJournalEntry, deleteJournalEntry, editJournalEntry, deleteAdjustment, editAdjustment, createBusiness, changeBusinessDate, editAccount, deleteBusiness, createAccount, deleteAccounts } from './src/logic/writesToDb.js';
 import { getAllBusiness, getAccounts, getJournalEntries, getPostedJournalLines, getAdjustments, getPostedAdjustmentLines } from './src/logic/readsFromDb.js';
 import { isNumericString } from './src/logic/utilities.js';
 import { windowRibbon } from './config.js';
@@ -291,6 +291,7 @@ ipcMain.handle('add-journal-entry', (event, entry) => {
       referenceNo: entry.ReferenceNo,
       description: entry.Description,
       createdBy: entry.CreatedBy,
+      status: entry.Status,
       lines: entry.Lines.map((line) => ({
 
         journalNote: line.JournalNote,
@@ -331,6 +332,39 @@ ipcMain.handle('delete-journal-entry', (event, entry) => {
     };
 
     const result = deleteJournalEntry(deletePayload);
+    return { didFail: false, message: result };
+  } catch (error) {
+    return { didFail: true, message: error.message };
+  }
+});
+
+ipcMain.handle('edit-journal-entry', (event, entry) => {
+  try {
+    if (!entry.ReferenceNo) throw new Error("No reference number.");
+    if (!entry.Description) throw new Error("No description.");
+
+    entry.Lines.map((line) => {
+        if (line.Debit < 0 || line.Credit < 0) 
+          throw new Error("Negative number for journal lines is not allowed");
+    });
+
+    const entryPayload = {
+      businessID: Number(entry.BusinessID),
+      entryID: Number(entry.EntryID),
+      entryDate: entry.EntryDate,
+      referenceNo: entry.ReferenceNo,
+      description: entry.Description,
+      editedBy: entry.EditedBy || 'System',
+      status: entry.Status,
+      lines: entry.Lines.map((line) => ({
+        journalNote: line.JournalNote,
+        accountID: Number(line.AccountID),
+        debit: Number(line.Debit),
+        credit: Number(line.Credit)
+      }))
+    };
+
+    const result = editJournalEntry(entryPayload);
     return { didFail: false, message: result };
   } catch (error) {
     return { didFail: true, message: error.message };
@@ -382,6 +416,7 @@ ipcMain.handle('add-adjustment', (event, adjustment) => {
       adjustmentType: adjustment.AdjustmentType,
       description: adjustment.Description,
       createdBy: adjustment.CreatedBy,
+      status: adjustment.Status,
       lines: adjustment.Lines.map((line) => ({
         accountID: Number(line.AccountID),
         debit: Number(line.Debit),
@@ -390,6 +425,34 @@ ipcMain.handle('add-adjustment', (event, adjustment) => {
     };
 
     const result = createAdjustment(adjustmentPayload);
+    return { didFail: false, message: result };
+  } catch (error) {
+    return { didFail: true, message: error.message };
+  }
+});
+
+ipcMain.handle('edit-adjustment', (event, adjustment) => {
+  try {
+    if (!adjustment.ReferenceNo) throw new Error("No reference number.");
+    if (!adjustment.Description) throw new Error("No description.");
+
+    const adjustmentPayload = {
+      businessID: Number(adjustment.BusinessID),
+      adjustmentID: Number(adjustment.AdjustmentID),
+      adjustmentDate: adjustment.AdjustmentDate,
+      referenceNo: adjustment.ReferenceNo,
+      adjustmentType: adjustment.AdjustmentType,
+      description: adjustment.Description,
+      editedBy: adjustment.EditedBy || 'System',
+      status: adjustment.Status,
+      lines: adjustment.Lines.map((line) => ({
+        accountID: Number(line.AccountID),
+        debit: Number(line.Debit),
+        credit: Number(line.Credit)
+      }))
+    };
+
+    const result = editAdjustment(adjustmentPayload);
     return { didFail: false, message: result };
   } catch (error) {
     return { didFail: true, message: error.message };

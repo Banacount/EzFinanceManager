@@ -960,6 +960,26 @@
 	color: var(--danger-color);
 }
 
+.je-draft-badge {
+	display: inline-block;
+	padding: 0.15rem 0.5rem;
+	background-color: #FEF3C7;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	font-weight: 700;
+	color: #92400E;
+}
+
+.je-posted-badge {
+	display: inline-block;
+	padding: 0.15rem 0.5rem;
+	background-color: #DCFCE7;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	font-weight: 700;
+	color: #166534;
+}
+
 .je-void-btn {
 	height: 2rem;
 	padding-left: 0.75rem;
@@ -976,11 +996,28 @@
 	background-color: #FEF2F2;
 }
 
-.je-action-buttons {
+.je-action-buttons,
+.je-action-btns {
 	display: flex;
 	align-items: center;
 	gap: 0.5rem;
 	flex-wrap: wrap;
+}
+
+.je-edit-btn {
+	height: 2rem;
+	padding-left: 0.75rem;
+	padding-right: 0.75rem;
+	background-color: var(--white);
+	border: 1px solid var(--border-color-2);
+	border-radius: 0.4rem;
+	font-size: 0.8rem;
+	font-weight: 600;
+	color: var(--fg-color-1);
+}
+
+.je-edit-btn:hover {
+	background-color: #F8FAFC;
 }
 
 .je-delete-btn {

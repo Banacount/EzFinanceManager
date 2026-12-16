@@ -10,7 +10,7 @@ export const JournalLineSchema = z.object({
   message: "A single line item cannot have both a debit and a credit amount."
 });
 
-export const JournalEntryStatusSchema = z.enum(['POSTED', 'VOIDED']);
+export const JournalEntryStatusSchema = z.enum(['DRAFT', 'POSTED', 'VOIDED']);
 
 // Zod schema for validating an entire transaction submission
 export const TransactionPayloadSchema = z.object({
@@ -19,7 +19,7 @@ export const TransactionPayloadSchema = z.object({
   referenceNo: z.string().min(1, "Reference number is required"),
   description: z.string().min(1, "Description is required"),
   createdBy: z.string().min(1, "Creator username is required"),
-  status: JournalEntryStatusSchema.default('POSTED'),
+  status: JournalEntryStatusSchema.default('DRAFT'),
   lines: z.array(JournalLineSchema).min(2, "An entry must have at least two account lines")
 });
 
@@ -30,7 +30,7 @@ export const AdjustmentPayloadSchema = z.object({
   adjustmentType: z.enum(['Deferral', 'Accrual', 'Depreciation', 'Other']),
   description: z.string().min(1, "Description is required"),
   createdBy: z.string().min(1, "Creator username is required"),
-  status: z.enum(['DRAFT', 'POSTED']).default('POSTED'),
+  status: z.enum(['DRAFT', 'POSTED']).default('DRAFT'),
   lines: z.array(JournalLineSchema).min(2, "An adjustment must have at least two account lines")
 });
 
@@ -46,10 +46,33 @@ export const JournalEntryDeleteSchema = z.object({
   deletedBy: z.string().trim().min(1, "Deleter username is required").default('System')
 });
 
+export const JournalEntryEditSchema = z.object({
+  businessID: z.number().int().positive("Invalid Business ID"),
+  entryID: z.number().int().positive("Invalid Entry ID"),
+  entryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format"),
+  referenceNo: z.string().min(1, "Reference number is required"),
+  description: z.string().min(1, "Description is required"),
+  editedBy: z.string().trim().min(1, "Editor username is required").default('System'),
+  status: JournalEntryStatusSchema.default('DRAFT'),
+  lines: z.array(JournalLineSchema).min(2, "An entry must have at least two account lines")
+});
+
 export const AdjustmentDeleteSchema = z.object({
   businessID: z.number().int().positive("Invalid Business ID"),
   adjustmentID: z.number().int().positive("Invalid Adjustment ID"),
   deletedBy: z.string().trim().min(1, "Deleter username is required").default('System')
+});
+
+export const AdjustmentEditSchema = z.object({
+  businessID: z.number().int().positive("Invalid Business ID"),
+  adjustmentID: z.number().int().positive("Invalid Adjustment ID"),
+  adjustmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format"),
+  referenceNo: z.string().min(1, "Reference number is required"),
+  adjustmentType: z.enum(['Deferral', 'Accrual', 'Depreciation', 'Other']),
+  description: z.string().min(1, "Description is required"),
+  editedBy: z.string().trim().min(1, "Editor username is required").default('System'),
+  status: z.enum(['DRAFT', 'POSTED']).default('DRAFT'),
+  lines: z.array(JournalLineSchema).min(2, "An adjustment must have at least two account lines")
 });
 
 export const BusinessSchema = z.object({
