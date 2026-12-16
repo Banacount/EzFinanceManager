@@ -6,6 +6,7 @@ import { createJournalEntry, createAdjustment, voidJournalEntry, deleteJournalEn
 import { getAllBusiness, getAccounts, getJournalEntries, getPostedJournalLines, getAdjustments, getPostedAdjustmentLines } from './src/logic/readsFromDb.js';
 import { isNumericString } from './src/logic/utilities.js';
 import { windowRibbon } from './config.js';
+import { fileURLToPath } from 'url';
 
 const { initializeDatabase, db } = db_pkg;
 initializeDatabase();
@@ -68,6 +69,7 @@ app.whenReady().then(() => {
     height: 800,
     minWidth: 1100,
     minHeight: 700,
+    icon: path.join(path.dirname(fileURLToPath(import.meta.url)), 'assets/logo.png'),
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false
