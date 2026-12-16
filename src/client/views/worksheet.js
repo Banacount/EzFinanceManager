@@ -264,8 +264,7 @@ control.renderWorksheet = () => {
 		totals.adjDr === totals.adjCr &&
 		totals.ajDr === totals.ajCr &&
 		isDrTotal === isCrTotal &&
-		bsDrTotal === bsCrTotal &&
-		isDrTotal === bsDrTotal;
+		bsDrTotal === bsCrTotal;
 
 	if (balanceStatus) {
 		balanceStatus.textContent = isBalanced ? 'Balanced' : 'Not balanced';

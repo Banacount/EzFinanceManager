@@ -320,7 +320,7 @@
 }
 
 .workspace-container .content .coa-table-wrap .coa-table tbody td.col-title {
-	font-weight: 600;
+	font-weight: normal;
 }
 
 .workspace-container .content .coa-table-wrap .coa-table tbody td {
@@ -414,6 +414,11 @@
 	background-color: #FAFBFC;
 }
 
+.workspace-container .content .coa-table.worksheet-table tbody tr.worksheet-total-row td,
+.workspace-container .content .coa-table.worksheet-table tbody tr.worksheet-grand-total-row td {
+	font-weight: 700;
+}
+
 .workspace-container .content .coa-table.worksheet-table tbody tr.worksheet-grand-total-row td {
 	border-top: 1px solid #222222;
 }
@@ -449,6 +454,10 @@
 	font-weight: bold;
 	color: var(--fg-color-2);
 	padding-top: 1.25rem;
+}
+
+.workspace-container .content .coa-table-wrap .coa-table tr.total-row .col-title {
+	font-weight: bolder;
 }
 
 .workspace-container .content .ledger-block {
