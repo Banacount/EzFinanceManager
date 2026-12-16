@@ -44,7 +44,7 @@ control.render = () => {
 					<p class="coa-subtitle">${getBusinessName() || 'Business'}</p>
 				</div>
 				<div class="coa-actions">
-					<input type="search" id="searchAdjustmentsInput" placeholder="Search adjusting entry">
+					<input type="search" id="searchAdjustmentsInput" placeholder="Search date, ref, description, or account">
 					<button type="button" class="coa-primary-btn" id="addAdjustmentBtn">Add AJE +</button>
 				</div>
 			</div>
@@ -518,7 +518,10 @@ control.renderAdjustmentRows = (entries) => {
 		const matchesSearch = !control.activeSearch ||
 			entry.AdjustmentDate.toLowerCase().includes(control.activeSearch) ||
 			entry.Description.toLowerCase().includes(control.activeSearch) ||
-			String(entry.ReferenceNo || '').toLowerCase().includes(control.activeSearch);
+			String(entry.ReferenceNo || '').toLowerCase().includes(control.activeSearch) ||
+			entry.lines.some((line) =>
+				String(line.AccountCode || '').toLowerCase().includes(control.activeSearch) ||
+				String(line.AccountName || '').toLowerCase().includes(control.activeSearch));
 		return matchesFilter && matchesSearch;
 	});
 

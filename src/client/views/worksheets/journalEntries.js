@@ -52,8 +52,14 @@ const entryMatchesFilter = (entry) => {
 const entryMatchesSearch = (entry) => {
 	if (!control.activeSearch) return true;
 
-	return entry.EntryDate.toLowerCase().includes(control.activeSearch) ||
-		entry.Description.toLowerCase().includes(control.activeSearch);
+	const matchesEntry = entry.EntryDate.toLowerCase().includes(control.activeSearch) ||
+		entry.Description.toLowerCase().includes(control.activeSearch) ||
+		String(entry.ReferenceNo || '').toLowerCase().includes(control.activeSearch);
+	const matchesLine = entry.lines.some((line) =>
+		String(line.AccountCode || '').toLowerCase().includes(control.activeSearch) ||
+		String(line.AccountName || '').toLowerCase().includes(control.activeSearch));
+
+	return matchesEntry || matchesLine;
 };
 
 const entryMatchesVisibility = (entry) => !control.hideVoided || entry.Status !== 'VOIDED';
@@ -68,7 +74,7 @@ control.render = () => {
 					<p class="coa-subtitle" id="journalEntriesSubtitle">General Journal</p>
 				</div>
 				<div class="coa-actions">
-					<input type="search" id="searchJournalInput" placeholder="Search date or description">
+					<input type="search" id="searchJournalInput" placeholder="Search date, ref, description, or account">
 					<button type="button" class="coa-secondary-btn" id="printJournalBtn">Print journal</button>
 					<button type="button" class="coa-primary-btn" id="addEntryBtn">Add entry +</button>
 				</div>
