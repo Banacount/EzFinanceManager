@@ -197,8 +197,8 @@ control.renderWorksheet = () => {
 
 	const totals = control.getTotals();
 	const netIncome = totals.isCr - totals.isDr;
-	const bsDrTotal = totals.bsDr + (netIncome > 0 ? -netIncome : 0);
-	const bsCrTotal = totals.bsCr + (netIncome < 0 ? netIncome : 0);
+	const bsDrTotal = totals.bsDr + (netIncome < 0 ? -netIncome : 0);
+	const bsCrTotal = totals.bsCr + (netIncome > 0 ? netIncome : 0);
 	const isDrTotal = totals.isDr + (netIncome > 0 ? netIncome : 0);
 	const isCrTotal = totals.isCr + (netIncome < 0 ? -netIncome : 0);
 
@@ -287,8 +287,8 @@ control.exportWorksheet = async () => {
 
 	const totals = control.getTotals();
 	const netIncome = totals.isCr - totals.isDr;
-	const bsDrTotal = totals.bsDr + (netIncome > 0 ? -netIncome : 0);
-	const bsCrTotal = totals.bsCr + (netIncome < 0 ? netIncome : 0);
+	const bsDrTotal = totals.bsDr + (netIncome < 0 ? -netIncome : 0);
+	const bsCrTotal = totals.bsCr + (netIncome > 0 ? netIncome : 0);
 	const isDrTotal = totals.isDr + (netIncome > 0 ? netIncome : 0);
 	const isCrTotal = totals.isCr + (netIncome < 0 ? -netIncome : 0);
 	const netIncomeLabel = netIncome >= 0 ? 'Net Income' : 'Net Loss';
