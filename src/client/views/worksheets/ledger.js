@@ -1,12 +1,14 @@
 import { getBusinessName, getBusinessPeriodEnd, getBusinessPeriodStart } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { displayBalance, fetchAdjustedLines, fetchPostedJournalLines, formatAmount, formatDate, formatMessageAmounts, groupAccountLines, signedBalance } from './reportData.js';
+import { displayBalance, fetchPostedAdjustmentLines, fetchPostedJournalLines, formatAmount, formatDate, formatMessageAmounts, groupAccountLines, signedBalance } from './reportData.js';
 const { ipcRenderer } = require('electron');
 
 const control = {};
 
 control.name = 'ledger';
 control.lines = [];
+control.originalLines = [];
+control.adjustmentLines = [];
 control.activeClassification = '';
 control.activeSearch = '';
 control.activeView = 'original';
@@ -105,22 +107,146 @@ control.updateSubtitle = () => {
 	}
 };
 
-control.visibleAccounts = () => {
-	let accounts = groupAccountLines(control.lines);
-
+control.accountMatchesFilters = (account) => {
 	if (control.activeClassification) {
 		const accountType = control.activeClassification === 'Equity' ? 'Owners Equity' : control.activeClassification;
-		accounts = accounts.filter(account => account.accountType === accountType);
+		if (account.accountType !== accountType) return false;
 	}
 
 	if (control.activeSearch) {
-		accounts = accounts.filter(account =>
-			account.accountCode.toLowerCase().includes(control.activeSearch) ||
-			account.accountName.toLowerCase().includes(control.activeSearch)
-		);
+		return account.accountCode.toLowerCase().includes(control.activeSearch) ||
+			account.accountName.toLowerCase().includes(control.activeSearch);
 	}
 
-	return accounts;
+	return true;
+};
+
+control.visibleAccounts = () => {
+	return groupAccountLines(control.lines).filter(account => control.accountMatchesFilters(account));
+};
+
+control.sideAmountText = (value) => {
+	if (value === 0) return formatAmount(0);
+	return `${formatAmount(Math.abs(value))} ${value > 0 ? 'Dr' : 'Cr'}`;
+};
+
+control.adjustmentImpactAccounts = () => {
+	const originalTotals = new Map();
+
+	for (const line of control.originalLines) {
+		if (!originalTotals.has(line.AccountCode)) {
+			originalTotals.set(line.AccountCode, {
+				accountCode: line.AccountCode,
+				debit: 0,
+				credit: 0
+			});
+		}
+
+		const total = originalTotals.get(line.AccountCode);
+		total.debit += line.Debit;
+		total.credit += line.Credit;
+	}
+
+	return groupAccountLines(control.adjustmentLines)
+		.filter(account => control.accountMatchesFilters(account))
+		.map((account) => {
+			const original = originalTotals.get(account.accountCode) || { debit: 0, credit: 0 };
+			const originalSide = original.debit - original.credit;
+			const adjustmentSide = account.debit - account.credit;
+			const adjustedSide = originalSide + adjustmentSide;
+			let effect = 'No change';
+
+			if (adjustmentSide !== 0) {
+				if (account.normalBalance === 'Debit') {
+					effect = adjustmentSide > 0 ? 'Increase' : 'Deduction';
+				} else {
+					effect = adjustmentSide < 0 ? 'Increase' : 'Deduction';
+				}
+			}
+
+			return {
+				...account,
+				originalSide,
+				adjustmentSide,
+				adjustedSide,
+				effect
+			};
+		});
+};
+
+control.renderAdjustmentImpact = (report) => {
+	const accounts = control.adjustmentImpactAccounts();
+	const block = document.createElement('div');
+	const title = document.createElement('h3');
+	const note = document.createElement('p');
+	const tableWrap = document.createElement('div');
+	const table = document.createElement('table');
+	const thead = document.createElement('thead');
+	const headRow = document.createElement('tr');
+	const tbody = document.createElement('tbody');
+
+	block.className = 'ledger-block adjustment-impact-block';
+	title.textContent = 'Adjustment impact (original vs adjusted)';
+	note.className = 'coa-subtitle';
+	note.textContent = 'Shows how posted adjusting entries change the original account balances.';
+	tableWrap.className = 'coa-table-wrap';
+	table.className = 'coa-table adjustment-impact-table';
+
+	for (const label of ['Account', 'Original balance', 'Adjustment debit', 'Adjustment credit', 'Effect', 'Adjusted balance']) {
+		const th = document.createElement('th');
+		if (label === 'Account') th.className = 'col-title';
+		if (label !== 'Account' && label !== 'Effect') th.className = 'text-right';
+		th.textContent = label;
+		headRow.appendChild(th);
+	}
+
+	if (accounts.length === 0) {
+		const tr = document.createElement('tr');
+		const empty_ = document.createElement('td');
+		empty_.colSpan = 6;
+		empty_.textContent = "No posted adjusting entries match the current filters.";
+		tr.appendChild(empty_);
+		tbody.appendChild(tr);
+	}
+
+	for (const account of accounts) {
+		const tr = document.createElement('tr');
+		const account_ = document.createElement('td');
+		const original_ = document.createElement('td');
+		const debit_ = document.createElement('td');
+		const credit_ = document.createElement('td');
+		const effect_ = document.createElement('td');
+		const adjusted_ = document.createElement('td');
+
+		account_.className = 'col-title';
+		original_.className = 'text-right mono-nums';
+		debit_.className = 'text-right mono-nums';
+		credit_.className = 'text-right mono-nums';
+		effect_.className = 'adjustment-effect';
+		adjusted_.className = 'text-right mono-nums';
+
+		if (account.effect === 'Deduction') {
+			effect_.classList.add('is-deduction');
+		} else if (account.effect === 'Increase') {
+			effect_.classList.add('is-increase');
+		}
+
+		account_.textContent = `${account.accountCode} — ${account.accountName}`;
+		original_.textContent = control.sideAmountText(account.originalSide);
+		debit_.textContent = account.debit > 0 ? formatAmount(account.debit) : "";
+		credit_.textContent = account.credit > 0 ? formatAmount(account.credit) : "";
+		effect_.textContent = account.effect;
+		adjusted_.textContent = control.sideAmountText(account.adjustedSide);
+
+		tr.append(account_, original_, debit_, credit_, effect_, adjusted_);
+		tbody.appendChild(tr);
+	}
+
+	thead.appendChild(headRow);
+	table.append(thead, tbody);
+	tableWrap.appendChild(table);
+	block.append(title, note, tableWrap);
+	report.appendChild(block);
 };
 
 control.exportLedgerPdf = async () => {
@@ -158,7 +284,7 @@ control.exportLedger = async () => {
 		for (const line of account.lines) {
 			running += line.Debit - line.Credit;
 			rows.push([
-				line.EntryDate,
+				line.EntryDate || line.AdjustmentDate,
 				account.accountCode,
 				account.accountName,
 				line.Description,
@@ -191,12 +317,17 @@ control.exportLedger = async () => {
 };
 
 control.fetchLedgerLines = async () => {
-	const lines = control.activeView === 'adjusted'
-		? await fetchAdjustedLines()
-		: await fetchPostedJournalLines();
-	if (!lines) return;
+	const [originalLines, adjustmentLines] = await Promise.all([
+		fetchPostedJournalLines(),
+		fetchPostedAdjustmentLines()
+	]);
+	if (!originalLines || !adjustmentLines) return;
 
-	control.lines = lines;
+	control.originalLines = originalLines;
+	control.adjustmentLines = adjustmentLines;
+	control.lines = control.activeView === 'adjusted'
+		? [...originalLines, ...adjustmentLines]
+		: originalLines;
 	control.renderLedger();
 };
 
@@ -208,6 +339,10 @@ control.renderLedger = () => {
 	const report = document.getElementById('ledgerReport');
 	report.innerHTML = "";
 	control.updateSubtitle();
+
+	if (control.activeView === 'adjusted') {
+		control.renderAdjustmentImpact(report);
+	}
 
 	const accounts = control.visibleAccounts();
 	if (accounts.length === 0) {
@@ -270,7 +405,7 @@ control.renderLedger = () => {
 				balance_.classList.add('is-credit-over-debit');
 			}
 
-			date_.textContent = formatDate(line.EntryDate);
+			date_.textContent = formatDate(line.EntryDate || line.AdjustmentDate);
 			description_.textContent = line.Description;
 			debit_.textContent = line.Debit > 0 ? formatAmount(line.Debit) : "";
 			credit_.textContent = line.Credit > 0 ? formatAmount(line.Credit) : "";
@@ -337,7 +472,7 @@ control.renderTAccounts = (accounts, report) => {
 			description_.className = 't-account-description';
 			amount_.className = 't-account-amount mono-nums';
 
-			date_.textContent = formatDate(line.EntryDate);
+			date_.textContent = formatDate(line.EntryDate || line.AdjustmentDate);
 			description_.textContent = line.Description;
 			amount_.textContent = formatAmount(amount);
 

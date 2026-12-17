@@ -480,6 +480,25 @@
 	margin-top: 0;
 }
 
+.workspace-container .content .adjustment-impact-block > .coa-subtitle {
+	margin-top: -0.35rem;
+	margin-bottom: 0.85rem;
+}
+
+.workspace-container .content .adjustment-impact-table .adjustment-effect {
+	text-align: center;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.workspace-container .content .adjustment-impact-table .adjustment-effect.is-deduction {
+	color: #92400E;
+}
+
+.workspace-container .content .adjustment-impact-table .adjustment-effect.is-increase {
+	color: #166534;
+}
+
 .workspace-container .content #ledgerReport .t-account-block {
 	margin-top: 1.5rem;
 	background-color: var(--white);
