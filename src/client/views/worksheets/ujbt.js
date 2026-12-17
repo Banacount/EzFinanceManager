@@ -121,6 +121,7 @@ control.renderTrialBalance = () => {
 	const totalDebit_ = document.createElement('td');
 	const totalCredit_ = document.createElement('td');
 	const isBalanced = totalDebit === totalCredit;
+	const difference = Math.abs(totalDebit - totalCredit);
 
 	totalRow.className = 'total-row';
 	if (!isBalanced) {
@@ -134,13 +135,34 @@ control.renderTrialBalance = () => {
 	totalCredit_.textContent = formatAmount(totalCredit);
 
 	if (balanceStatus) {
-		balanceStatus.textContent = isBalanced ? 'Balanced' : 'Not balanced';
+		balanceStatus.textContent = isBalanced
+			? 'Balanced'
+			: `Not balanced — Difference: ${formatAmount(difference)} (review records)`;
 		balanceStatus.classList.toggle('is-not-balanced', !isBalanced);
 		balanceStatus.classList.toggle('is-balanced', isBalanced);
 	}
 
 	totalRow.append(totalSpacer, totalTitle, totalDebit_, totalCredit_);
 	tableBody.appendChild(totalRow);
+
+	if (!isBalanced) {
+		const differenceRow = document.createElement('tr');
+		const differenceSpacer = document.createElement('td');
+		const differenceTitle = document.createElement('td');
+		const differenceDebit = document.createElement('td');
+		const differenceCredit = document.createElement('td');
+
+		differenceRow.className = 'total-row is-not-balanced';
+		differenceTitle.className = 'col-title';
+		differenceDebit.className = 'text-right mono-nums';
+		differenceCredit.className = 'text-right mono-nums';
+		differenceTitle.textContent = 'Difference';
+		differenceDebit.textContent = totalDebit > totalCredit ? formatAmount(difference) : '';
+		differenceCredit.textContent = totalCredit > totalDebit ? formatAmount(difference) : '';
+
+		differenceRow.append(differenceSpacer, differenceTitle, differenceDebit, differenceCredit);
+		tableBody.appendChild(differenceRow);
+	}
 };
 
 export default control;

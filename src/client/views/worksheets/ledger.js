@@ -1,6 +1,6 @@
 import { getBusinessName, getBusinessPeriodEnd, getBusinessPeriodStart } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { displayBalance, fetchPostedJournalLines, formatAmount, formatDate, formatMessageAmounts, groupAccountLines, signedBalance } from './reportData.js';
+import { displayBalance, fetchAdjustedLines, fetchPostedJournalLines, formatAmount, formatDate, formatMessageAmounts, groupAccountLines, signedBalance } from './reportData.js';
 const { ipcRenderer } = require('electron');
 
 const control = {};
@@ -9,6 +9,7 @@ control.name = 'ledger';
 control.lines = [];
 control.activeClassification = '';
 control.activeSearch = '';
+control.activeView = 'original';
 control.useTAccountView = false;
 
 control.render = () => {
@@ -25,6 +26,11 @@ control.render = () => {
 					<button type="button" class="coa-secondary-btn" id="exportLedgerPdfBtn">Export PDF</button>
 					<button type="button" class="coa-secondary-btn" id="exportLedgerBtn">Export ledger</button>
 				</div>
+			</div>
+
+			<div class="coa-filters">
+				<button type="button" class="is-active" data-view="original">Original (Unadjusted)</button>
+				<button type="button" data-view="adjusted">Adjusted</button>
 			</div>
 
 			<div class="coa-filters">
@@ -48,6 +54,16 @@ control.render = () => {
 control.init = () => {
 	initWorkspaceNav(control.name);
 
+	const viewButtons = document.querySelectorAll(`#${control.name} .coa-filters button[data-view]`);
+	viewButtons.forEach((button) => {
+		button.addEventListener('click', (e) => {
+			viewButtons.forEach((other) => other.classList.remove('is-active'));
+			button.classList.add('is-active');
+			control.activeView = button.dataset.view;
+			control.load();
+		});
+	});
+
 	const classificationButtons = document.querySelectorAll(`#${control.name} .coa-filters button[data-classification]`);
 	classificationButtons.forEach((button) => {
 		button.addEventListener('click', (e) => {
@@ -70,6 +86,8 @@ control.init = () => {
 
 	document.getElementById("exportLedgerPdfBtn").addEventListener("click", (e) => control.exportLedgerPdf());
 	document.getElementById("exportLedgerBtn").addEventListener("click", (e) => control.exportLedger());
+
+	control.load();
 };
 
 control.updateSubtitle = () => {
@@ -80,9 +98,10 @@ control.updateSubtitle = () => {
 		const periodLabel = periodStart && periodEnd
 			? `${formatDate(periodStart)} to ${formatDate(periodEnd)}`
 			: '';
+		const viewLabel = control.activeView === 'adjusted' ? 'Adjusted' : 'Original (Unadjusted)';
 		subtitle.textContent = periodLabel
-			? `${getBusinessName() || 'Business'} · ${periodLabel}`
-			: `${getBusinessName() || 'Business'}`;
+			? `${getBusinessName() || 'Business'} · ${viewLabel} · ${periodLabel}`
+			: `${getBusinessName() || 'Business'} · ${viewLabel}`;
 	}
 };
 
@@ -156,7 +175,7 @@ control.exportLedger = async () => {
 	try {
 		const result = await ipcRenderer.invoke('save-export-file', {
 			title: 'Save ledger CSV',
-			defaultPath: `ledger-${businessName}.csv`,
+			defaultPath: `ledger-${control.activeView}-${businessName}.csv`,
 			filters: [{ name: 'CSV Files', extensions: ['csv'] }],
 			content: csv
 		});
@@ -172,11 +191,17 @@ control.exportLedger = async () => {
 };
 
 control.fetchLedgerLines = async () => {
-	const lines = await fetchPostedJournalLines();
+	const lines = control.activeView === 'adjusted'
+		? await fetchAdjustedLines()
+		: await fetchPostedJournalLines();
 	if (!lines) return;
 
 	control.lines = lines;
 	control.renderLedger();
+};
+
+control.load = async () => {
+	await control.fetchLedgerLines();
 };
 
 control.renderLedger = () => {
@@ -188,7 +213,9 @@ control.renderLedger = () => {
 	if (accounts.length === 0) {
 		const empty_ = document.createElement('p');
 		empty_.className = 'coa-subtitle';
-		empty_.textContent = control.lines.length > 0 ? "No accounts match the current filters." : "No posted journal entries yet.";
+		empty_.textContent = control.lines.length > 0
+			? "No accounts match the current filters."
+			: (control.activeView === 'adjusted' ? "No posted journal/adjusting entries yet." : "No posted journal entries yet.");
 		report.appendChild(empty_);
 		return;
 	}

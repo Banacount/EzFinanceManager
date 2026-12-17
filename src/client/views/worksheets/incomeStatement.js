@@ -1,6 +1,6 @@
-import { getBusinessName } from '../../renderer.js';
+import { getBusinessName, getBusinessPeriodEnd, getBusinessPeriodStart } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { fetchAdjustedLines, formatAmount, groupAccountLines, printReport, signedBalance } from './reportData.js';
+import { fetchAdjustedLines, formatAmount, formatDate, groupAccountLines, printReport, signedBalance } from './reportData.js';
 
 const control = {};
 
@@ -44,7 +44,14 @@ control.init = () => {
 control.updateSubtitle = () => {
 	const subtitle = document.querySelector(`#${control.name} .coa-subtitle`);
 	if (subtitle) {
-		subtitle.textContent = getBusinessName() || 'Business';
+		const periodStart = getBusinessPeriodStart();
+		const periodEnd = getBusinessPeriodEnd();
+		const periodLabel = periodStart && periodEnd
+			? `For the period ${formatDate(periodStart)} to ${formatDate(periodEnd)}`
+			: '';
+		subtitle.textContent = periodLabel
+			? `${getBusinessName() || 'Business'} · ${periodLabel}`
+			: `${getBusinessName() || 'Business'}`;
 	}
 };
 

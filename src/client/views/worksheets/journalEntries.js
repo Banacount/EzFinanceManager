@@ -648,7 +648,7 @@ control.renderEntryRows = (entries) => {
 
 			date_.textContent = index === 0 ? formatDate(entry.EntryDate) : "";
 			particulars_.textContent = line.AccountName;
-			ref_.textContent = line.AccountCode;
+			ref_.textContent = index === 0 ? entry.ReferenceNo : "";
 			debit_.textContent = line.Debit > 0 ? formatAmount(line.Debit) : "";
 			credit_.textContent = line.Credit > 0 ? formatAmount(line.Credit) : "";
 
