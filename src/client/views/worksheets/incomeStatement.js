@@ -91,11 +91,15 @@ control.renderIncomeStatement = () => {
 		const amount_ = document.createElement('td');
 		if (className) tr.className = className;
 		title_.className = 'col-title';
-		amount_.className = 'text-right mono-nums';
+		amount_.className = `text-right mono-nums`;
 		title_.textContent = label;
 		amount_.textContent = formatAmount(amount);
+
+		if (label == 'Net Loss') amount_.style.color = 'var(--danger-color)';
+
 		tr.append(title_, amount_);
 		tableBody.appendChild(tr);
+
 	};
 
 	const totalIncome = incomeAccounts.reduce((total, account) => total + account.balance, 0);
@@ -114,7 +118,11 @@ control.renderIncomeStatement = () => {
 	}
 	addRow('Total expenses', totalExpenses);
 
-	addRow(netIncome >= 0 ? 'Net Income' : 'Net Loss', Math.abs(netIncome), 'total-row');
+	addRow(
+		netIncome >= 0 ? 'Net Income' : 'Net Loss',
+		Math.abs(netIncome),
+		'total-row',
+	);
 };
 
 export default control;
