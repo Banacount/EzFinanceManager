@@ -127,7 +127,7 @@ control.renderIncomeStatement = () => {
 	if (balanceStatus) {
 		balanceStatus.textContent = postingBalance.isBalanced
 			? 'Balanced'
-			: `Not balanced — Difference: ${formatAmount(postingBalance.difference)} (review records)`;
+			: `Not balanced | Difference: ${formatAmount(postingBalance.difference)} (review records)`;
 		balanceStatus.classList.toggle('is-not-balanced', !postingBalance.isBalanced);
 		balanceStatus.classList.toggle('is-balanced', postingBalance.isBalanced);
 	}

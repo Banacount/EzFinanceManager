@@ -137,7 +137,7 @@ control.renderTrialBalance = () => {
 	if (balanceStatus) {
 		balanceStatus.textContent = isBalanced
 			? 'Balanced'
-			: `Not balanced — Difference: ${formatAmount(difference)} (review records)`;
+			: `Not balanced | Difference: ${formatAmount(difference)} (review records)`;
 		balanceStatus.classList.toggle('is-not-balanced', !isBalanced);
 		balanceStatus.classList.toggle('is-balanced', isBalanced);
 	}
