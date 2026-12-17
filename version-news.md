@@ -1,3 +1,26 @@
+# Version 1.1.0
+
+## What's New
+
+### Adjustment Impact View
+- Added an **Adjustment impact (original vs adjusted)** table to the **Adjusted Ledger** view.
+- Shows each affected account’s **original balance**, **adjustment debit**, **adjustment credit**, **effect** (`Increase` / `Deduction`), and **adjusted balance**.
+- Uses posted journal entries and posted adjusting entries, so original records remain unchanged.
+- Search and classification filters apply to the adjustment impact view.
+
+### Balance Detection
+- **Income Statement** and **Balance Sheet** now show **Balanced / Not balanced** status using the raw posted journal and adjusting lines.
+- Unbalanced reports now show the exact difference: `Not balanced — Difference: ₱x.xx (review records)`.
+- Added a red **Difference** row to the Balance Sheet when it is not balanced.
+- Balance status now checks both raw debit/credit equality and the post-closing accounting equation, so closing entries can no longer hide an imbalance.
+
+### Closing Entries
+- Closing entries, PCBT, and Balance Sheet now include the capital account from the chart of accounts even when it has no posted line.
+- This keeps net income / net loss closing correctly when only revenue, expense, or drawing accounts were posted.
+
+### Ledger
+- Adjusted ledger rows now use the adjusting entry date for AJE lines.
+
 # Version 1.0.4
 
 ## What's New
