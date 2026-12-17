@@ -1,11 +1,12 @@
 import { getBusinessName } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { buildClosingEntries, fetchAdjustedLines, formatAmount, formatDate, groupAccountLines, printReport } from './reportData.js';
+import { buildClosingEntries, ensureCapitalAccount, fetchAccounts, fetchAdjustedLines, formatAmount, formatDate, groupAccountLines, printReport } from './reportData.js';
 
 const control = {};
 
 control.name = 'closing-entries';
 control.entries = [];
+control.chartOfAccounts = [];
 
 control.render = () => {
 	return renderWorkspaceLayout(
@@ -54,10 +55,14 @@ control.updateSubtitle = () => {
 };
 
 control.fetchClosingEntries = async () => {
-	const lines = await fetchAdjustedLines();
+	const [lines, accounts] = await Promise.all([
+		fetchAdjustedLines(),
+		fetchAccounts()
+	]);
 	if (!lines) return;
 
-	control.entries = buildClosingEntries(groupAccountLines(lines));
+	control.chartOfAccounts = accounts ?? [];
+	control.entries = buildClosingEntries(ensureCapitalAccount(groupAccountLines(lines), control.chartOfAccounts));
 	control.renderClosingEntries();
 };
 

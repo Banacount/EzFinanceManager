@@ -1,11 +1,12 @@
 import { getBusinessName } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { applyClosingEntries, balanceBySide, buildClosingEntries, fetchAdjustedLines, formatAmount, groupAccountLines, printReport } from './reportData.js';
+import { applyClosingEntries, balanceBySide, buildClosingEntries, ensureCapitalAccount, fetchAccounts, fetchAdjustedLines, formatAmount, groupAccountLines, printReport } from './reportData.js';
 
 const control = {};
 
 control.name = 'pcbt';
 control.accounts = [];
+control.chartOfAccounts = [];
 
 control.render = () => {
 	return renderWorkspaceLayout(
@@ -52,10 +53,14 @@ control.updateSubtitle = () => {
 };
 
 control.fetchPostClosingLines = async () => {
-	const lines = await fetchAdjustedLines();
+	const [lines, accounts] = await Promise.all([
+		fetchAdjustedLines(),
+		fetchAccounts()
+	]);
 	if (!lines) return;
 
-	const adjustedAccounts = groupAccountLines(lines);
+	control.chartOfAccounts = accounts ?? [];
+	const adjustedAccounts = ensureCapitalAccount(groupAccountLines(lines), control.chartOfAccounts);
 	control.accounts = applyClosingEntries(adjustedAccounts, buildClosingEntries(adjustedAccounts));
 	control.renderPostClosingTrialBalance();
 };

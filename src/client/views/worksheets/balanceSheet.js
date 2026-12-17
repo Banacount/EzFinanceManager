@@ -1,11 +1,12 @@
 import { getBusinessName } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { applyClosingEntries, buildClosingEntries, fetchAdjustedLines, formatAmount, groupAccountLines, printReport, signedBalance } from './reportData.js';
+import { applyClosingEntries, buildClosingEntries, ensureCapitalAccount, fetchAccounts, fetchAdjustedLines, formatAmount, getPostingBalance, groupAccountLines, printReport, signedBalance } from './reportData.js';
 
 const control = {};
 
 control.name = 'balance-sheet';
 control.lines = [];
+control.chartOfAccounts = [];
 
 control.render = () => {
 	return renderWorkspaceLayout(
@@ -50,19 +51,39 @@ control.updateSubtitle = () => {
 };
 
 control.fetchBalanceSheetLines = async () => {
-	const lines = await fetchAdjustedLines();
+	const [lines, accounts] = await Promise.all([
+		fetchAdjustedLines(),
+		fetchAccounts()
+	]);
 	if (!lines) return;
 
 	control.lines = lines;
+	control.chartOfAccounts = accounts ?? [];
 	control.renderBalanceSheet();
 };
 
 control.renderBalanceSheet = () => {
 	const tableBody = document.getElementById("balanceSheetRows");
+	const balanceStatus = document.getElementById("balanceSheetBalanceStatus");
 	tableBody.innerHTML = "";
 	control.updateSubtitle();
 
-	const adjustedAccounts = groupAccountLines(control.lines);
+	if (control.lines.length === 0) {
+		const tr = document.createElement('tr');
+		const empty_ = document.createElement('td');
+		empty_.colSpan = 2;
+		empty_.textContent = "No posted journal or adjusting entries yet.";
+		tr.appendChild(empty_);
+		tableBody.appendChild(tr);
+		if (balanceStatus) {
+			balanceStatus.textContent = "";
+			balanceStatus.classList.remove('is-balanced', 'is-not-balanced');
+		}
+		return;
+	}
+
+	const postingBalance = getPostingBalance(control.lines);
+	const adjustedAccounts = ensureCapitalAccount(groupAccountLines(control.lines), control.chartOfAccounts);
 	const accounts = applyClosingEntries(
 		adjustedAccounts,
 		buildClosingEntries(adjustedAccounts)
@@ -121,10 +142,13 @@ control.renderBalanceSheet = () => {
 	addRow("Total Owner's Equity", totalOwnerEquity);
 
 	const totalLiabilitiesAndEquity = totalLiabilities + totalOwnerEquity;
-	const isBalanced = totalAssets === totalLiabilitiesAndEquity;
-	const balanceStatus = document.getElementById("balanceSheetBalanceStatus");
+	const statementDifference = Math.abs(totalAssets - totalLiabilitiesAndEquity);
+	const difference = Math.max(postingBalance.difference, statementDifference);
+	const isBalanced = postingBalance.isBalanced && statementDifference === 0;
 	if (balanceStatus) {
-		balanceStatus.textContent = isBalanced ? 'Balanced' : 'Not balanced';
+		balanceStatus.textContent = isBalanced
+			? 'Balanced'
+			: `Not balanced — Difference: ${formatAmount(difference)} (review records)`;
 		balanceStatus.classList.toggle('is-not-balanced', !isBalanced);
 		balanceStatus.classList.toggle('is-balanced', isBalanced);
 	}
@@ -142,6 +166,20 @@ control.renderBalanceSheet = () => {
 	amount_.textContent = formatAmount(totalLiabilitiesAndEquity);
 	totalRow.append(title_, amount_);
 	tableBody.appendChild(totalRow);
+
+	if (!isBalanced) {
+		const differenceRow = document.createElement('tr');
+		const differenceTitle = document.createElement('td');
+		const differenceAmount = document.createElement('td');
+
+		differenceRow.className = 'total-row is-not-balanced';
+		differenceTitle.className = 'col-title';
+		differenceAmount.className = 'text-right mono-nums';
+		differenceTitle.textContent = 'Difference';
+		differenceAmount.textContent = formatAmount(difference);
+		differenceRow.append(differenceTitle, differenceAmount);
+		tableBody.appendChild(differenceRow);
+	}
 };
 
 export default control;

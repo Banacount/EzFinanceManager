@@ -35,6 +35,24 @@ export function formatMessageAmounts(message) {
 		(match, debits, credits) => `Total debits (${formatAmount(Number(debits))}) must equal total credits (${formatAmount(Number(credits))})`);
 }
 
+export function getPostingBalance(lines) {
+	let totalDebit = 0;
+	let totalCredit = 0;
+
+	for (const line of lines ?? []) {
+		totalDebit += Number(line.Debit) || 0;
+		totalCredit += Number(line.Credit) || 0;
+	}
+
+	const difference = Math.abs(totalDebit - totalCredit);
+	return {
+		totalDebit,
+		totalCredit,
+		difference,
+		isBalanced: totalDebit === totalCredit
+	};
+}
+
 export function parseAmountInput(value) {
 	return String(value ?? '').replace(/,/g, '').trim();
 }
@@ -144,6 +162,29 @@ export function groupAccountLines(lines) {
 	}
 
 	return Array.from(accounts.values()).sort((a, b) => a.accountCode.localeCompare(b.accountCode));
+}
+
+export function ensureCapitalAccount(accounts, allAccounts) {
+	const hasCapitalAccount = accounts.some(account =>
+		account.accountType === 'Owners Equity' && account.normalBalance === 'Credit'
+	);
+	if (hasCapitalAccount) return accounts;
+
+	const chart = allAccounts ?? [];
+	const capitalAccount = chart.find(account =>
+		account.AccountType === 'Owners Equity' && account.NormalBalance === 'Credit'
+	) || chart.find(account => account.AccountType === 'Owners Equity');
+	if (!capitalAccount) return accounts;
+
+	return [...accounts, {
+		accountCode: capitalAccount.AccountCode,
+		accountName: capitalAccount.AccountName,
+		accountType: capitalAccount.AccountType,
+		normalBalance: capitalAccount.NormalBalance,
+		lines: [],
+		debit: 0,
+		credit: 0
+	}].sort((a, b) => a.accountCode.localeCompare(b.accountCode));
 }
 
 const expectedNormalBalance = (account) => ['Asset', 'Expenses'].includes(account.accountType) ? 'Debit' : 'Credit';

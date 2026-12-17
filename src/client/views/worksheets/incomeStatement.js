@@ -1,6 +1,6 @@
 import { getBusinessName, getBusinessPeriodEnd, getBusinessPeriodStart } from '../../renderer.js';
 import { initWorkspaceNav, renderWorkspaceLayout } from '../workspaceHeader.js';
-import { fetchAdjustedLines, formatAmount, formatDate, groupAccountLines, printReport, signedBalance } from './reportData.js';
+import { fetchAdjustedLines, formatAmount, formatDate, getPostingBalance, groupAccountLines, printReport, signedBalance } from './reportData.js';
 
 const control = {};
 
@@ -15,6 +15,7 @@ control.render = () => {
 				<div>
 					<h2>Income Statement</h2>
 					<p class="coa-subtitle">${getBusinessName() || 'Business'}</p>
+					<p class="coa-balance-status" id="incomeStatementBalanceStatus"></p>
 				</div>
 				<div class="coa-actions">
 					<button type="button" class="coa-secondary-btn" id="printIncomeStatementBtn">Export PDF</button>
@@ -65,6 +66,7 @@ control.fetchIncomeStatementLines = async () => {
 
 control.renderIncomeStatement = () => {
 	const tableBody = document.getElementById("incomeStatementRows");
+	const balanceStatus = document.getElementById("incomeStatementBalanceStatus");
 	tableBody.innerHTML = "";
 	control.updateSubtitle();
 
@@ -72,6 +74,22 @@ control.renderIncomeStatement = () => {
 		...account,
 		balance: signedBalance(account)
 	}));
+
+	if (control.lines.length === 0) {
+		const tr = document.createElement('tr');
+		const empty_ = document.createElement('td');
+		empty_.colSpan = 2;
+		empty_.textContent = "No posted journal or adjusting entries yet.";
+		tr.appendChild(empty_);
+		tableBody.appendChild(tr);
+		if (balanceStatus) {
+			balanceStatus.textContent = "";
+			balanceStatus.classList.remove('is-balanced', 'is-not-balanced');
+		}
+		return;
+	}
+
+	const postingBalance = getPostingBalance(control.lines);
 	const incomeAccounts = accounts.filter(account => account.accountType === 'Income');
 	const expenses = accounts.filter(account => account.accountType === 'Expenses');
 
@@ -105,6 +123,14 @@ control.renderIncomeStatement = () => {
 	const totalIncome = incomeAccounts.reduce((total, account) => total + account.balance, 0);
 	const totalExpenses = expenses.reduce((total, account) => total + account.balance, 0);
 	const netIncome = totalIncome - totalExpenses;
+
+	if (balanceStatus) {
+		balanceStatus.textContent = postingBalance.isBalanced
+			? 'Balanced'
+			: `Not balanced — Difference: ${formatAmount(postingBalance.difference)} (review records)`;
+		balanceStatus.classList.toggle('is-not-balanced', !postingBalance.isBalanced);
+		balanceStatus.classList.toggle('is-balanced', postingBalance.isBalanced);
+	}
 
 	addSection('Income');
 	for (const account of incomeAccounts) {
